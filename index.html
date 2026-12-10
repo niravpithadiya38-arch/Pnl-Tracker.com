@@ -1,1 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="P&amp;L Tracker">
+<title>P&amp;L Tracker</title>
+<meta name="app-version" content="1.1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=1.1">
+</head>
+<body>
+<div id="au" hidden style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:150;max-width:720px;margin:0 auto">
+<div id="aw" class="scr" hidden>
+<div class="ahead" style="padding-bottom:70px;text-align:center"><svg viewBox="0 0 240 190" width="260" style="display:block;margin:0 auto" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<rect x="14" y="14" width="212" height="150" rx="22" fill="#0b1f17" stroke="#4ade80" stroke-opacity=".35" stroke-width="2"/>
+<g stroke-width="3"><line x1="48" y1="62" x2="48" y2="128" stroke="#4ade80"/><rect x="40" y="76" width="16" height="36" rx="3" fill="#4ade80" stroke="none"/>
+<line x1="84" y1="50" x2="84" y2="120" stroke="#f87171"/><rect x="76" y="62" width="16" height="40" rx="3" fill="#f87171" stroke="none"/>
+<line x1="120" y1="70" x2="120" y2="140" stroke="#4ade80"/><rect x="112" y="84" width="16" height="42" rx="3" fill="#4ade80" stroke="none"/>
+<line x1="156" y1="40" x2="156" y2="118" stroke="#4ade80"/><rect x="148" y="52" width="16" height="48" rx="3" fill="#4ade80" stroke="none"/>
+<line x1="192" y1="34" x2="192" y2="100" stroke="#4ade80"/><rect x="184" y="44" width="16" height="40" rx="3" fill="#4ade80" stroke="none"/></g>
+<polyline points="30,138 70,104 108,118 160,60 206,34" stroke="#ffffff" stroke-width="5" stroke-opacity=".9"/>
+<polyline points="182,32 206,34 204,58" stroke="#ffffff" stroke-width="5" stroke-opacity=".9"/>
+</svg></div>
+<div class="asheet">
+<div class="atitle">P&amp;L Tracker</div>
+<div class="asub" style="margin-bottom:10px;font-size:16px;color:var(--tx);font-weight:700">Track every trade. Grow your capital.</div>
+<div class="asub" style="margin-top:0">Log your F&amp;O and stock trades, see your profit and loss in one place, and download clean reports.</div>
+<button id="awg" class="big">Get started</button>
+<div class="asub" style="margin:18px 0 0">Already have an account? <span id="awl" class="alink">Login</span></div>
+</div></div>
+<div id="aa" class="scr" hidden>
+<div class="ahead"><svg viewBox="0 0 200 120" style="position:absolute;right:-10px;top:10px;width:190px;opacity:.16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5,100 45,60 80,85 130,30 190,20"/><polyline points="160,20 190,20 190,50"/><line x1="5" y1="115" x2="195" y2="115"/></svg><div style="position:relative"><svg viewBox="0 0 192 192" width="52" height="52"><rect width="192" height="192" rx="38" fill="#0b1f17"/><polyline points="32,126 74,84 108,116 160,60" fill="none" stroke="#4ade80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><polyline points="126,60 160,60 160,94" fill="none" stroke="#4ade80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 id="ah">Log in to stay on top of your trades.</h1><p id="ahp">Welcome back</p></div></div>
+<div class="asheet">
+<div class="atitle" id="at">Login</div>
+<div class="asub" id="asl">Don&#8217;t have an account? <span id="ats" class="alink">Sign up</span></div>
+<div class="asub" id="ass" hidden>Already have an account? <span id="atl" class="alink">Login</span></div>
+<div class="af" id="afs" hidden><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><input id="an" placeholder="Your name" autocomplete="name" aria-label="Name"></div>
+<div class="af"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="ae" type="email" placeholder="Enter your email address" autocomplete="username" aria-label="Email"></div>
+<div class="af"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="ap" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><button id="aey" class="eye" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<div class="af" id="afx" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><select id="ax" aria-label="Trading experience"><option value="">Trading experience</option><option>Less than 1 year</option><option>1&#8211;3 years</option><option>3&#8211;5 years</option><option>5+ years</option></select></div>
+<div class="row2"><label><input type="checkbox" id="arm" checked>Remember me</label><span id="afg" class="alink" style="font-weight:600">Forgot Password?</span></div>
+<button id="ago" class="big">Login</button>
+<div class="or">Or continue with</div>
+<button id="agg" style="background:var(--bg);color:var(--tx);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:14px;font-size:16px;border-radius:18px"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.7-9.9 6.7-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.6 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Google</span></button>
+<div id="am" style="color:var(--r);min-height:18px;margin-top:14px;text-align:center;font-size:14px"></div>
+<div class="alink" style="text-align:center;margin-top:10px;font-size:12px">By continuing you agree to our <a href="privacy.html" target="_blank" rel="noopener" class="al">Privacy Policy</a></div>
+</div></div>
+</div>
+<div id="rp" hidden style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:160;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;max-width:720px;margin:0 auto;overflow:auto">
+<div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 192 192" width="56" height="56"><rect width="192" height="192" rx="38" fill="var(--card)"/><polyline points="32,126 74,84 108,116 160,60" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><polyline points="126,60 160,60 160,94" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="font-size:26px;font-weight:800">P&amp;L Tracker</div></div>
+<div style="font-size:18px;font-weight:700;margin-top:8px">Set a new password</div>
+<div id="rpe" style="color:var(--mu);font-size:13px"></div>
+<div><label>New password</label><input id="rpw" type="password" placeholder="8+ chars: Aa, 1, @" autocomplete="new-password"></div>
+<button id="rps">Save new password</button>
+<div id="rpm" style="color:var(--r);min-height:18px"></div>
+</div>
+<div id="lk" hidden style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:180;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;max-width:720px;margin:0 auto;overflow:auto">
+<svg viewBox="0 0 192 192" width="64" height="64"><rect width="192" height="192" rx="38" fill="var(--card)"/><polyline points="32,126 74,84 108,116 160,60" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><polyline points="126,60 160,60 160,94" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div id="lkh" style="font-size:20px;font-weight:800">Enter PIN</div>
+<div id="lkd" style="font-size:28px;letter-spacing:10px;height:36px;color:var(--g)"></div>
+<div id="lkm" style="color:var(--r);min-height:18px;font-size:13px;text-align:center"></div>
+<div id="lkk" style="display:grid;grid-template-columns:repeat(3,72px);gap:14px"></div>
+<div id="lkx" class="al" style="font-size:14px;margin-top:6px">Forgot PIN? Log out</div>
+</div>
+<div id="sp" style="position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .4s">
+<svg viewBox="0 0 192 192" width="96" height="96"><rect width="192" height="192" rx="38" fill="var(--card)"/><polyline points="32,126 74,84 108,116 160,60" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><polyline points="126,60 160,60 160,94" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font-size:28px;font-weight:800">P&amp;L Tracker</div>
+<div style="color:var(--mu)">Track your trades. Grow your capital.</div>
+<div id="spg" style="font-size:18px;font-weight:600;margin-top:10px"></div>
+<div style="color:var(--mu);font-size:12px;margin-top:4px">Version 1.1</div>
+</div>
+<div id="lgm" hidden style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px"><div style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:320px;width:100%"><b>Log out?</b><div style="color:var(--mu);margin:8px 0 14px">You will be logged out. Login again with your email and password on any phone to get your data back.</div><div style="display:flex;gap:8px"><button id="lgcn" style="background:none;color:var(--tx);border:0;margin:0">Cancel</button><button id="lgok" style="background:none;color:var(--ac);border:0;margin:0">OK</button></div></div></div>
+<div id="dlm" hidden style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px"><div style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:320px;width:100%"><b>Delete account?</b><div style="color:var(--mu);margin:8px 0 12px">This will permanently delete your account and all your data (trades, profile and settings) from this phone and from online. This cannot be undone.</div><div id="dlpw"><label>Enter your password to confirm</label><input id="dlp" type="password" placeholder="Password" autocomplete="current-password"></div><div id="dlg" hidden style="color:var(--mu);font-size:13px">You will be asked to sign in with Google again to confirm.</div><div id="dle" style="color:var(--r);min-height:16px;margin-top:8px;font-size:13px"></div><div style="display:flex;gap:8px;margin-top:6px"><button id="dlc" style="background:none;color:var(--tx);border:0;margin:0">Cancel</button><button id="dly" style="background:none;color:var(--r);border:0;margin:0">Delete</button></div></div></div>
+<div id="cfm" hidden style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px"><div style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:320px;width:100%"><b>Clear all trades?</b><div style="color:var(--mu);margin:8px 0 14px">This will delete all your trades. This cannot be undone.</div><div style="display:flex;gap:8px"><button id="cno" style="background:none;color:var(--tx);border:0;margin:0">Cancel</button><button id="cyes" style="background:none;color:var(--r);border:0;margin:0">Confirm</button></div></div></div>
+<div class="top"><span>P&amp;L Tracker</span><div><button id="pf" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg></button><button id="st" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button></div></div>
+
+<div class="nav">
+<button id="n1"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg><span>Home</span></button>
+<button id="n4"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>F&amp;O</span></button>
+<button id="n3"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg><span>Stock</span></button>
+<button id="n2"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Calendar</span></button>
+</div>
+
+<button id="bk" hidden aria-label="Back" style="width:auto;margin:0;padding:2px 10px 2px 0;font-size:26px;background:none;color:var(--tx)">←</button>
+<h2 id="ph" hidden style="font-size:18px;margin:6px 0 12px"></h2>
+
+<div class="grid r" id="stats"></div>
+
+<div class="r">
+<button id="tb" style="margin-top:12px">F&amp;O Trade Report</button>
+<div id="tr" hidden></div>
+<button id="tb2" style="margin-top:8px">Stock Report</button>
+</div>
+
+<div id="chart" hidden></div>
+
+<div class="card" id="fm" style="margin-top:12px" hidden>
+<div class="f">
+<div class="full" id="stk" hidden><label>Stock name</label><input id="sk" placeholder="e.g. RELIANCE"></div>
+<div id="dt"><label>Date</label><input type="date" id="d"></div>
+<div id="sd" hidden><label>Sell date</label><input type="date" id="sdt"></div>
+<div id="ty"><label>Type</label><select id="t"><option value="L">Buy</option><option value="S">Sell</option></select></div>
+<div id="prc" hidden><label>Buy price</label><input type="number" id="pr" inputmode="decimal" placeholder="e.g. 987"></div>
+<div id="spc" hidden><label>Sell price</label><input type="number" id="sp" inputmode="decimal" placeholder="e.g. 1040"></div>
+<div id="qt" hidden><label>Quantity</label><input type="number" id="q" inputmode="decimal" placeholder="e.g. 10"></div>
+<div class="full fo"><label>Symbol</label><select id="s"><option value="">Select</option><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>SENSEX</option><option>Gold</option><option>Silver</option><option>Crude Oil</option><option>Other</option></select></div>
+<div class="full fo"><label>Symbol 2 (Optional)</label><select id="s2"><option value="">Select</option><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>SENSEX</option><option>Gold</option><option>Silver</option><option>Crude Oil</option><option>Other</option></select></div>
+<div class="full fo"><label>Trade Quantity</label><input type="number" id="fq" inputmode="numeric" placeholder="e.g. 1"></div>
+<div class="full fo"><label>Charges</label><input type="number" id="fe" inputmode="decimal" placeholder="0" onfocus="this.select()"></div>
+<div class="full fo"><label>Profit / Loss amount (use minus for loss)</label><input type="number" id="pl" inputmode="decimal" placeholder="e.g. 500 or -200"></div>
+<div class="full fo"><label>Notes</label><textarea id="n" rows="2" placeholder="Why did you take this trade? What did you learn?"></textarea></div>
+</div>
+<button id="add">Add trade</button>
+</div>
+
+<div class="card" id="cpv" hidden><label>Starting capital</label><input type="number" id="cpi" inputmode="decimal" placeholder="Enter amount"><button id="cps">Save</button></div>
+<div class="card" id="dcp" hidden><label>Default charges (auto-filled in F&amp;O form)</label><input type="number" id="dch" inputmode="decimal" placeholder="e.g. 10"><button id="dcs">Save</button></div>
+<div id="alv" hidden>
+<div class="srow" style="cursor:default"><span class="il"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>App lock</span><label class="sw"><input type="checkbox" id="lkt"><span class="sl"></span></label></div>
+<div class="srow" id="alr2" style="cursor:default"><span class="il"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M3 9a10 10 0 0 1 18 0"/><path d="M8.5 20c.5-1.5.8-3 .8-5a2.7 2.7 0 0 1 5.4 0c0 2-.2 3.5-.7 5"/><path d="M12 12v3c0 2 .2 3.5.8 5"/></svg>Fingerprint</span><label class="sw"><input type="checkbox" id="lkft"><span class="sl"></span></label></div>
+<div class="srow" id="alr3"><span class="il"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>Change PIN</span><span class="sv">›</span></div>
+<div class="srow" id="alr4" style="position:relative"><span class="il"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lock after</span><span class="sv" id="lkad"></span><select id="lka" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0"><option value="0">Immediately</option><option value="60">1 minute</option><option value="300">5 minutes</option></select></div>
+<div id="alm" style="min-height:18px;margin-top:12px;font-size:13px;color:var(--r)"></div>
+<div id="alst" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
+</div>
+<div id="pgv" hidden>
+<label>Report</label>
+<div class="tiles"><button class="tile on" data-k="fo"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>F&amp;O report</span></button><button class="tile" data-k="st"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg><span>Stock report</span></button></div>
+<label style="margin-top:20px">Period</label>
+<div class="chips"><button class="chip" data-r="today">Today</button><button class="chip" data-r="week">This week</button><button class="chip on" data-r="month">This month</button><button class="chip" data-r="last">Last month</button><button class="chip" data-r="year">This year</button><button class="chip" data-r="custom">Custom</button></div>
+<div class="f" id="pgcu" hidden style="margin-top:12px"><div><label>From date</label><input type="date" id="pgf"></div><div><label>To date</label><input type="date" id="pgto"></div></div>
+<div class="pgsum" id="pgs"></div>
+<button id="pgd" style="margin-top:18px;padding:15px;font-size:16px;border-radius:16px"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>Download PDF</button>
+<div id="pgn" style="color:var(--mu);font-size:12px;margin-top:12px;text-align:center"></div>
+</div>
+<div class="card" id="pfv" hidden><label class="lb"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Name</label><input id="pn" placeholder="Your name">
+<label class="lb" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Phone</label><input id="pph" type="tel" inputmode="tel" placeholder="Phone number">
+<label class="lb" style="margin-top:12px"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</label><input id="pem" type="email" placeholder="Email address">
+<label class="lb" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>City</label><input id="pci" placeholder="Your city">
+<label class="lb" style="margin-top:12px"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Broker / Platform</label><input id="pbr" placeholder="e.g. Zerodha, Groww">
+<label class="lb" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Trading experience</label><select id="pex"><option value="">Select</option><option>Less than 1 year</option><option>1–3 years</option><option>3–5 years</option><option>5+ years</option></select>
+<button id="lgo2" style="background:var(--card);color:var(--tx);border:1px solid var(--bd);margin-top:20px">Log out</button><button id="dla" style="background:none;color:var(--r);border:1px solid var(--r);margin-top:10px">Delete account</button></div>
+<div class="card" id="stv" hidden><div id="scrow" class="srow"><span class="il"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="17" cy="13.5" r="1"/></svg>Starting capital</span><span id="scv" style="color:var(--mu)"></span></div><div class="srow" id="rthm" style="position:relative"><span class="il"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>Theme</span><span class="sv" id="thv2"></span><select id="thm" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0"><option value="">Default</option><option value="black">Black</option><option value="white">White</option></select></div>
+<div class="srow" id="rcur" style="position:relative"><span class="il"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11h6M10 8c3 0 4.5 1.2 4.5 3S13 14 10 14l5 4"/></svg>Currency</span><span class="sv" id="cuv"></span><select id="cur" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0"><option value="₹">₹ Rupee</option><option value="$">$ Dollar</option><option value="€">€ Euro</option><option value="£">£ Pound</option></select></div>
+<div class="srow" id="rdch"><span class="il"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Default charges</span><span class="sv" id="dcv"></span></div>
+<div class="srow" id="ral"><span class="il"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>App lock</span><span class="sv" id="lkv"></span></div>
+<div class="srow" id="rpg"><span class="il"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>Generate PDF</span><span class="sv">›</span></div>
+<div class="srow" id="rins" hidden><span class="il"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Install app</span><span class="sv">›</span></div>
+<a class="srow" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="il"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Privacy Policy</span><span class="sv">›</span></a>
+<button id="clr" style="background:var(--r);margin-top:16px">Clear all trades</button>
+<div style="text-align:center;color:var(--mu);font-size:12px;margin-top:22px">P&amp;L Tracker · Version 1.1</div></div>
+<div class="card" id="v2" hidden>
+<div class="ch"><button class="x" id="pm">‹</button><b id="cm"></b><button class="x" id="nm">›</button></div>
+<div id="cal"></div>
+</div>
+
+<div class="card" id="fdc" hidden><label>Date</label><input type="date" id="fd"></div>
+<div class="card" id="list" hidden></div>
+<div class="card" id="sl" hidden></div>
+
+<script>
+/* Safety net: shows any error on screen and removes the splash if the app script fails to start */
+window.addEventListener("error",function(e){var d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:12px/1.4 system-ui,sans-serif;word-break:break-word";document.body.appendChild(d)}d.textContent="App error: "+(e.message||"unknown")+" ("+String(e.filename||"").split("/").pop()+":"+(e.lineno||"?")+")"});
+setTimeout(function(){var s=document.getElementById("sp");if(s&&!window.__appReady)s.hidden=true;if(!window.__appReady&&!document.getElementById("errbox")){var d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:12px/1.4 system-ui,sans-serif";d.textContent="App file app.js did not load. Please check that app.js is uploaded to GitHub.";document.body.appendChild(d)}},5000);
+</script>
+<script src="app.js?v=1.1"></script>
+</body>
+</html>
 
