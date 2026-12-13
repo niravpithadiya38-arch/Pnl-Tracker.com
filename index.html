@@ -24,7 +24,7 @@
 <line x1="84" y1="50" x2="84" y2="120" stroke="#f87171"/><rect x="76" y="62" width="16" height="40" rx="3" fill="#f87171" stroke="none"/>
 <line x1="120" y1="70" x2="120" y2="140" stroke="#4ade80"/><rect x="112" y="84" width="16" height="42" rx="3" fill="#4ade80" stroke="none"/>
 <line x1="156" y1="40" x2="156" y2="118" stroke="#4ade80"/><rect x="148" y="52" width="16" height="48" rx="3" fill="#4ade80" stroke="none"/>
-<line x1="192" y1="34" x2="192" y2="100" stroke="#4ade80"/><rect x="184" y="44" width="16" height="40" rx="3" fill="#4ade80" stroke="none"/></g>
+<line x1="192" y1="34" x2="192" y2="100" stroke="#4ade80"/><rect x1="184" y="44" width="16" height="40" rx="3" fill="#4ade80" stroke="none"/></g>
 <polyline points="30,138 70,104 108,118 160,60 206,34" stroke="#ffffff" stroke-width="5" stroke-opacity=".9"/>
 <polyline points="182,32 206,34 204,58" stroke="#ffffff" stroke-width="5" stroke-opacity=".9"/>
 </svg></div>
@@ -124,7 +124,7 @@
 <div class="card" id="dcp" hidden><label>Default charges (auto-filled in F&amp;O form)</label><input type="number" id="dch" inputmode="decimal" placeholder="e.g. 10"><button id="dcs">Save</button></div>
 <div id="alv" hidden>
 <div class="srow" style="cursor:default"><span class="il"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>App lock</span><label class="sw"><input type="checkbox" id="lkt"><span class="sl"></span></label></div>
-<div class="srow" id="alr2" style="cursor:default"><span class="il"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M3 9a10 10 0 0 1 18 0"/><path d="M8.5 20c.5-1.5.8-3 .8-5a2.7 2.7 0 0 1 5.4 0c0 2-.2 3.5-.7 5"/><path d="M12 12v3c0 2 .2 3.5.8 5"/></svg>Fingerprint</span><label class="sw"><input type="checkbox" id="lkft"><span class="sl"></span></label></div>
+<div class="srow" id="alr2" style="cursor:default"><span class="il"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 C15.8 2.6 19 3.6 20.2 4.4 L20.2 11.4 C20.2 16.4 16.6 19.8 12 21.8 C7.4 19.8 3.8 16.4 3.8 11.4 L3.8 4.4 C5 3.6 8.2 2.6 12 2.6 Z" stroke-width="1.8"/><path d="M9.6 5.8 C12.2 5.4 15.2 6.5 16.6 8.6" stroke-width="1.3"/><path d="M8.2 7.6 C11.5 6.4 15.8 7.8 17.2 11.4" stroke-width="1.3"/><path d="M7.2 9.8 C9.8 7.6 14.6 8.2 16.2 12.4 C16.6 13.6 16.4 15 15.6 16.2" stroke-width="1.3"/><path d="M6.8 11.8 C8.2 9.6 12.2 8.6 14.6 11.2 C15.8 12.6 15.4 15.2 13.6 17.4" stroke-width="1.3"/><path d="M7.2 13.8 C8.6 11.4 11.8 10.2 13.6 12.2 C14.6 13.4 13.8 15.8 11.6 17.8" stroke-width="1.3"/><path d="M7.8 15.6 C9.4 13.4 11.4 11.6 12.6 12.8 C13.4 13.6 12.4 15.6 9.8 18" stroke-width="1.3"/><path d="M8.8 17 C10.2 15.2 11.2 13.4 11.6 13.8 C12 14.2 10.8 16.2 8.6 17.8" stroke-width="1.3"/><path d="M9.8 17.6 L11 15.6" stroke-width="1.3"/></svg>Fingerprint</span><label class="sw"><input type="checkbox" id="lkft"><span class="sl"></span></label></div>
 <div class="srow" id="alr3"><span class="il"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>Change PIN</span><span class="sv">›</span></div>
 <div class="srow" id="alr4" style="position:relative"><span class="il"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lock after</span><span class="sv" id="lkad"></span><select id="lka" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0"><option value="0">Immediately</option><option value="60">1 minute</option><option value="300">5 minutes</option></select></div>
 <div id="alm" style="min-height:18px;margin-top:12px;font-size:13px;color:var(--r)"></div>
@@ -173,4 +173,3 @@ setTimeout(function(){var s=document.getElementById("sp");if(s&&!window.__appRea
 <script src="app.js?v=1.1"></script>
 </body>
 </html>
-
