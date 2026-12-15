@@ -573,7 +573,7 @@ show();
 (function(){
   let mode="login";
   const msg=(t,ok)=>{$("am").style.color=ok?"var(--g)":"var(--r)";$("am").textContent=t};
-  const errTxt=c=>({EMAIL_EXISTS:"This email is already registered. Please login.",INVALID_LOGIN_CREDENTIALS:"Wrong email or password",INVALID_PASSWORD:"Wrong email or password",EMAIL_NOT_FOUND:"No account found with this email",WEAK_PASSWORD:"Password must be at least 8 characters, with uppercase, lowercase, a number and a special character",INVALID_EMAIL:"Enter a valid email",MISSING_PASSWORD:"Enter your password",TOO_MANY_ATTEMPTS_TRY_LATER:"Too many attempts. Try again later.",USER_DISABLED:"This account is disabled",PASSWORD_DOES_NOT_MEET_REQUIREMENTS:"Password must be at least 8 characters, with uppercase, lowercase, a number and a special character"})[(c||"").split(" ")[0]]||"Something went wrong. Check your internet and try again.";
+  const errTxt=c=>({EMAIL_EXISTS:"This email is already registered. Please login.",INVALID_LOGIN_CREDENTIALS:"Wrong email or password",INVALID_PASSWORD:"Wrong email or password",EMAIL_NOT_FOUND:"No account found with this email",WEAK_PASSWORD:"Password must be at least 8 characters, with uppercase, lowercase, a number and a special character",INVALID_EMAIL:"Enter a valid email",MISSING_PASSWORD:"Enter your password",TOO_MANY_ATTEMPTS_TRY_LATER:"Too many attempts. Try again later.",USER_DISABLED:"This account is disabled",PASSWORD_DOESNOT_MEET_REQUIREMENTS:"Password must be at least 8 characters, with uppercase, lowercase, a number and a special character"})[(c||"").split(" ")[0]]||"Something went wrong. Check your internet and try again.";
   const gErr=c=>({"auth/popup-closed-by-user":"Google sign-in was cancelled","auth/cancelled-popup-request":"Google sign-in was cancelled","auth/popup-blocked":"Popup was blocked. Allow popups for this site and try again.","auth/unauthorized-domain":"This website is not allowed in Firebase yet. Add it in Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"Google sign-in is not turned on in Firebase yet.","auth/network-request-failed":"No internet connection. Try again."})[c]||"Google sign-in failed. Please try again.";
   const call=async(ep,body)=>{
     const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+ep+"?key="+FB.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -618,8 +618,11 @@ show();
   $("afg").onclick=async()=>{
     const em=$("ae").value.trim().toLowerCase();
     if(!okEmail(em)){msg("Type your email above first");return}
-    try{await call("sendOobCode",{requestType:"PASSWORD_RESET",email:em});msg("Password reset email sent. Check your inbox and spam folder.",true)}
-    catch(e){msg(errTxt(e.message))}
+    try{
+      await call("sendOobCode",{requestType:"PASSWORD_RESET",email:em});
+      rawset("pnl_rst_at",String(Date.now()));
+      msg("Password reset email sent (valid for 3 minutes). Check your inbox and spam folder.",true);
+    }catch(e){msg(errTxt(e.message))}
   };
   $("ago").onclick=async()=>{
     const em=$("ae").value.trim().toLowerCase(),pw=$("ap").value;
@@ -672,17 +675,47 @@ function delKeys(p){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(lo
     if(qp.get("mode")!=="resetPassword"||!code)return;
     const rp=$("rp"),rm=(t,ok)=>{$("rpm").style.color=ok?"var(--g)":"var(--r)";$("rpm").textContent=t};
     rp.hidden=false;
-    let email="";
+    $("rpey1").onclick=()=>{const i=$("rpw");i.type=i.type==="password"?"text":"password"};
+    $("rpey2").onclick=()=>{const i=$("rpw2");i.type=i.type==="password"?"text":"password"};
+    $("rpb").onclick=()=>{try{history.replaceState(null,"",location.pathname)}catch(e){}rp.hidden=true;$("au").hidden=false;setMode("login")};
+    let email="",expired=false,tmrId=null;
+    const sentAt=+(rawget("pnl_rst_at")||0);
+    const limitMs=3*60*1000;
+    const expireLink=()=>{
+      expired=true;
+      if(tmrId)clearInterval(tmrId);
+      $("rptmr").style.color="#fca5a5";
+      $("rptmr").textContent="Link expired (3-minute limit)";
+      rm("This reset link has expired (3-minute limit). Please request a new one.",false);
+      $("rps").disabled=true;
+    };
+    const tick=()=>{
+      if(!sentAt){$("rptmr").textContent="Valid for 3 minutes";return}
+      const rem=limitMs-(Date.now()-sentAt);
+      if(rem<=0){expireLink();return}
+      const sec=Math.ceil(rem/1000);
+      const m=Math.floor(sec/60),s=sec%60;
+      $("rptmr").textContent="Link expires in "+m+":"+String(s).padStart(2,"0");
+    };
+    tick();
+    if(sentAt)tmrId=setInterval(tick,1000);
     const bad=c=>({EXPIRED_OOB_CODE:"This link has expired. Please ask for a new one.",INVALID_OOB_CODE:"This link is invalid or was already used. Please ask for a new one."})[(c||"").split(" ")[0]]||errTxt(c);
-    call("resetPassword",{oobCode:code}).then(j=>{email=j.email||"";$("rpe").textContent=email?"for "+email:""}).catch(e=>{rm(bad(e.message));$("rps").disabled=true});
+    call("resetPassword",{oobCode:code}).then(j=>{email=j.email||"";$("rpe").textContent=email?"for "+email:"";if(!expired)$("rps").disabled=false}).catch(e=>{rm(bad(e.message));$("rps").disabled=true});
     $("rps").onclick=async()=>{
-      const pw=$("rpw").value;
+      if(expired||(sentAt&&Date.now()-sentAt>=limitMs)){expireLink();return}
+      const pw=$("rpw").value,pw2=$("rpw2").value;
       const pe=pwErr(pw);if(pe){rm(pe);return}
+      if(pw!==pw2){rm("Passwords do not match");return}
       $("rps").disabled=true;rm("Please wait...",true);
       try{
         await call("resetPassword",{oobCode:code,newPassword:pw});
-        try{history.replaceState(null,"",location.pathname)}catch(e){}
-        rp.hidden=true;$("au").hidden=false;if(email)$("ae").value=email;setMode("login");msg("Password changed. Please login with your new password.",true);
+        if(tmrId)clearInterval(tmrId);
+        try{localStorage.removeItem("pnl_rst_at")}catch(e){}
+        rm("Successful, your new password is generated",true);
+        setTimeout(()=>{
+          try{history.replaceState(null,"",location.pathname)}catch(e){}
+          rp.hidden=true;$("au").hidden=false;if(email)$("ae").value=email;setMode("login");msg("Successful, your new password is generated. Please login.",true);
+        },1500);
       }catch(e){rm(bad(e.message));$("rps").disabled=false}
     };
   })();
