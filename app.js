@@ -262,14 +262,14 @@ function show(){
 
 function go(v){VIEW=v;try{location.hash=v}catch(e){}show()}
 
+$("brand").onclick=()=>go("report");
 $("n1").onclick=()=>go("report");
 $("n2").onclick=()=>go("calendar");
 window.onhashchange=()=>{VIEW=hv();show()};
 let NAME="";try{NAME=LS.get("pnl_name")||""}catch(e){}
 $("pn").value=NAME;
-$("pn").onchange=()=>{NAME=$("pn").value.trim();try{LS.set("pnl_name",NAME)}catch(e){}saveProfile();show()};
 let PROF={};try{PROF=JSON.parse(LS.get("pnl_prof")||"{}")}catch(e){}
-["pph","pem","pci","pbr","pex"].forEach(id=>{$(id).value=PROF[id]||"";$(id).onchange=()=>{PROF[id]=$(id).value.trim();try{LS.set("pnl_prof",JSON.stringify(PROF))}catch(e){}saveProfile()}});
+["pph","pem","pci","pbr"].forEach(id=>{$(id).value=PROF[id]||"";$(id).onchange=()=>{PROF[id]=$(id).value.trim();try{LS.set("pnl_prof",JSON.stringify(PROF))}catch(e){}saveProfile()}});
 function saveProfile(){if(!NAME)return;let all={};try{all=JSON.parse(LS.get("pnl_profiles")||"{}")}catch(e){}all[NAME.toLowerCase()]={name:NAME,prof:PROF};try{LS.set("pnl_profiles",JSON.stringify(all))}catch(e){}}
 const AE=(getAuth()||{}).email||"";if(AE){PROF.pem=AE;$("pem").value=AE;$("pem").readOnly=true}
 saveProfile();
@@ -358,7 +358,7 @@ function buildPdf(title,sub,cols,rows,foot,pw){
     const ln="0.29 0.87 0.5 RG "+(14*k).toFixed(2)+" w 1 J 1 j "+px(32)+" "+py(126)+" m "+px(74)+" "+py(84)+" l "+px(108)+" "+py(116)+" l "+px(160)+" "+py(60)+" l S "+px(126)+" "+py(60)+" m "+px(160)+" "+py(60)+" l "+px(160)+" "+py(94)+" l S";
     return bg+"\n"+ln;
   };
-  const newPage=()=>{cur=[];pages.push(cur);cur.push(logo());cur.push(txt("P&L Tracker",M+40,PH-46,16,true));cur.push(txt("Track your trades. Grow your capital.",M+40,PH-59,8,false,"m"));cur.push(rule(PH-74,"0.8"));cur.push(txt(title,M,PH-94,14,true));cur.push(txt(sub,M,PH-108,9,false,"m"));
+  const newPage=()=>{cur=[];pages.push(cur);cur.push(logo());cur.push(txt("PnL Tracker",M+40,PH-46,16,true));cur.push(txt("Track your trades. Grow your capital.",M+40,PH-59,8,false,"m"));cur.push(rule(PH-74,"0.8"));cur.push(txt(title,M,PH-94,14,true));cur.push(txt(sub,M,PH-108,9,false,"m"));
     y=TOP;cols.forEach((c,i)=>cur.push(cell(c.h,i,y,true)));cur.push(rule(y-5,"0.4"));y-=LH+4};
   newPage();
   rows.forEach(r=>{
@@ -477,7 +477,7 @@ async function pinHash(pin,salt){
   try{return u8hex(new Uint8Array(await crypto.subtle.digest("SHA-256",data)))}catch(e){return u8hex(md5(data))}
 }
 let lkBuf="",lkTries=0,lkUntil=0,lkAt=0,lkBusy=false,LKM="unlock",lkTmp="";
-const FPSVG='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M3 9a10 10 0 0 1 18 0"/><path d="M8.5 20c.5-1.5.8-3 .8-5a2.7 2.7 0 0 1 5.4 0c0 2-.2 3.5-.7 5"/><path d="M12 12v3c0 2 .2 3.5.8 5"/></svg>';
+const FPSVG='<svg viewBox="0 0 240 240" width="36" height="36" style="color:var(--ac)" role="img" aria-label="Fingerprint"><path d="M120 26 C158 26 190 36 202 44 L202 114 C202 164 166 198 120 218 C74 198 38 164 38 114 L38 44 C50 36 82 26 120 26 Z" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><path d="M96 58 C122 54 152 65 166 86"/><path d="M82 76 C115 64 158 78 172 114"/><path d="M72 98 C98 76 146 82 162 124 C166 136 164 150 156 162"/><path d="M68 118 C82 96 122 86 146 112 C158 126 154 152 136 174"/><path d="M72 138 C86 114 118 102 136 122 C146 134 138 158 116 178"/><path d="M78 156 C94 134 114 116 126 128 C134 136 124 156 98 180"/><path d="M88 170 C102 152 112 134 116 138 C120 142 108 162 86 178"/><path d="M98 176 L110 156"/></g></svg>';
 function lkLen(){const l=LK.get();return(LKM==="unlock"||LKM==="old"||LKM==="off")?((l&&l.n)||4):4}
 function lkTitle(){return({unlock:"Enter PIN",old:"Enter your current PIN",off:"Enter PIN to turn off lock","new":"Create a new PIN",confirm:"Confirm your PIN"})[LKM]}
 function lkBuild(){
@@ -563,7 +563,7 @@ $("lkft").onchange=async()=>{
   const l=LK.get();if(!l){$("lkft").checked=false;return}
   if(!$("lkft").checked){l.fp="";LK.set(l);alRefresh();alMsg("Fingerprint turned off",true);return}
   try{
-    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"P&L Tracker"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(getAuth()||{}).email||"user",displayName:NAME||"User"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000}});
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"PnL Tracker"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(getAuth()||{}).email||"user",displayName:NAME||"User"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000}});
     l.fp=u8b64(new Uint8Array(c.rawId));LK.set(l);alRefresh();alMsg("Fingerprint turned on",true);
   }catch(e){$("lkft").checked=false;alMsg(e&&e.name==="NotAllowedError"?"Fingerprint was cancelled":"Fingerprint is not available here. Make sure a fingerprint is set up in your phone and open the app in Chrome.")}
 };
@@ -584,7 +584,7 @@ show();
   const okEmail=e=>/^\S+@\S+\.\S+$/.test(e);
   const pwErr=p=>p.length<8?"Password must be at least 8 characters":!/[a-z]/.test(p)?"Password needs a lowercase letter (a-z)":!/[A-Z]/.test(p)?"Password needs an uppercase letter (A-Z)":!/[0-9]/.test(p)?"Password needs a number (0-9)":!/[\^$*.\[\]{}()?\-"!@#%&\/\\,><':;|_~`+=]/.test(p)?"Password needs a special character, like @ # $ % & !":"";
   const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("LOAD_FAILED"));document.head.appendChild(s)});
-  async function finishLogin(auth,nm,pex){
+  async function finishLogin(auth,nm,city){
     const uid=auth.uid,ns=k=>"u:"+uid+":"+k;
     const cloud=await pullCloud(uid,auth.idToken);
     rawset(AUTHK,JSON.stringify(auth));
@@ -596,7 +596,7 @@ show();
         rawset("pnl_legacy_taken","1");
       }
       rawset(ns("pnl_name"),nm);
-      rawset(ns("pnl_prof"),JSON.stringify({pex:pex||""}));
+      rawset(ns("pnl_prof"),JSON.stringify({pci:city||""}));
       rawset(ns("pnl_ts"),String(Date.now()));
       await pushNow(uid);
     }
@@ -605,7 +605,7 @@ show();
   }
   const setMode=m=>{mode=m;const su=m==="signup";
     $("aw").hidden=true;$("aa").hidden=false;
-    $("afs").hidden=!su;$("afx").hidden=!su;$("afg").hidden=su;
+    $("afs").hidden=!su;$("afc").hidden=!su;$("afg").hidden=su;
     $("asl").hidden=su;$("ass").hidden=!su;
     $("at").textContent=su?"Sign up":"Login";
     $("ah").textContent=su?"Create your account and start tracking.":"Log in to stay on top of your trades.";
@@ -630,7 +630,7 @@ show();
     rawset("pnl_rmp",$("arm").checked?"0":"1");$("ago").disabled=true;msg("Please wait...",true);
     try{
       const j=mode==="signup"?await call("signUp",{email:em,password:pw,returnSecureToken:true}):await call("signInWithPassword",{email:em,password:pw,returnSecureToken:true});
-      await finishLogin({uid:j.localId,email:em,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000},nm||em.split("@")[0],mode==="signup"?$("ax").value:"");
+      await finishLogin({uid:j.localId,email:em,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000},nm||em.split("@")[0],mode==="signup"?$("ac").value.trim():"");
     }catch(e){
       msg(errTxt(e.message));$("ago").disabled=false;
     }
