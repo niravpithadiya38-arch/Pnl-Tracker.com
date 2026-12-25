@@ -708,7 +708,7 @@ show();
       msg(errTxt(e.message));$("ago").disabled=false;
     }
   };
-  const GCID="623082408971-mkd9cvfkta2lt5bgm9a27ic700lc1snf.apps.googleusercontent.com";
+    const GCID="831308303474-90cn96qu91h9ph69jfpelogp4k5gu07j.apps.googleusercontent.com";
   const gRedirect=()=>{let p=location.pathname.replace(/index\.html$/,"");if(!p.endsWith("/"))p+="/";return location.origin+p};
   const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,"0")).join("");
   $("agg").onclick=()=>{
