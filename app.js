@@ -1,5 +1,5 @@
 try{if(localStorage.getItem("pnl_tmp")==="1"&&!sessionStorage.getItem("pnl_alive")){localStorage.removeItem("pnl_session");localStorage.removeItem("pnl_auth");localStorage.removeItem("pnl_tmp")}sessionStorage.setItem("pnl_alive","1")}catch(e){}
-const FB={apiKey:"AIzaSyAzILfoWa6zyIMdvAr0nvu6slok8RnFMHw",projectId:"pnltracker22"};
+const FB={apiKey:"AIzaSyC8o83aBE8HCJAWfD__JGLuHYAHI6I75AA",projectId:"pnltracker-22"};
 const SES=(()=>{try{return localStorage.getItem("pnl_session")||""}catch(e){return ""}})();
 const DK=["pnl_journal_v1","pnl_cap","pnl_thm","pnl_cur","pnl_dch","pnl_name","pnl_prof"];
 const AUTHK="pnl_auth";
