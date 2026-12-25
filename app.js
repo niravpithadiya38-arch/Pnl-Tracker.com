@@ -12,7 +12,6 @@ const LS={k:k=>SES?"u:"+SES+":"+k:k,
     if(SES&&DK.includes(k)){try{localStorage.setItem(this.k("pnl_ts"),String(Date.now()))}catch(e){}schedulePush()}},
   del(k){try{localStorage.removeItem(this.k(k))}catch(e){}}};
 
-// ---- Firebase cloud sync (REST, no SDK) ----
 function getAuth(){try{return JSON.parse(rawget(AUTHK)||"null")}catch(e){return null}}
 function forceOut(){
   try{const p="u:"+SES+":",ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.filter(k=>k&&k.indexOf(p)===0).forEach(k=>localStorage.removeItem(k));localStorage.removeItem("pnl_session");localStorage.removeItem(AUTHK)}catch(e){}
@@ -66,7 +65,6 @@ async function syncNow(){
 }
 syncNow();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow()});
-// PWA App Icon & Manifest Setup
 (function setupPWA(){
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
     window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
@@ -85,6 +83,40 @@ const save=()=>{try{LS.set(KEY,JSON.stringify(T))}catch(e){}};
 let CUR="₹",DCH="";try{CUR=LS.get("pnl_cur")||"₹";DCH=LS.get("pnl_dch")||""}catch(e){}
 const fmt=n=>(n<0?"-":"")+CUR+Math.abs(n).toLocaleString("en-IN",{maximumFractionDigits:2});
 const cls=n=>n>0?"pos":n<0?"neg":"zero";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function scLogo(name){
+  const parts=String(name||"").trim().split(/\s+/).filter(Boolean);
+  const txt=(parts.slice(0,2).map(p=>p[0]).join("")||"ST").toUpperCase();
+  return `<span class="sc-logo" aria-hidden="true">${esc(txt)}</span>`;
+}
+const SC_TAG_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>';
+
+document.querySelectorAll("#stkToggle .stk-pill").forEach(btn=>{
+  btn.onclick=()=>{
+    const side=btn.dataset.side;
+    $("t").value=side;
+    document.querySelectorAll("#stkToggle .stk-pill").forEach(b=>{
+      const on=b===btn;
+      b.classList.toggle("on",on);
+      b.textContent=b.dataset.side==="L"?(on?"[ Buy ]":"Buy"):(on?"[ Sell ]":"Sell");
+    });
+  };
+});
+
+let SELL_ID=null;
+function openSellPage(id){
+  const t=T.find(x=>String(x.id)===String(id));
+  if(!t)return;
+  SELL_ID=t.id;
+  $("sellStockTitle").textContent=`${t.s} · Buy ${fmt(Number(t.price)||0)} · Qty ${t.q||0}`;
+  $("selld").value=t.sd||new Date().toLocaleDateString("en-CA");
+  $("sellp").value=t.sell!=null?t.sell:"";
+  $("sellc").value=t.fe!=null?t.fe:"";
+  $("selle").textContent="";
+  $("sellp").style.borderColor="var(--bd)";
+  go("sell");
+}
 
 function render(){
   T.sort((a,b)=>a.d.localeCompare(b.d));
@@ -121,20 +153,18 @@ function render(){
     $("chart").innerHTML='<div class="empty">Add at least 2 trades to see the chart</div>';
   }
 
-  const sel=$("fd").value||todayStr;const fl=foTrades.filter(t=>t.d===sel);const dayP={};fl.forEach(t=>{dayP[t.d]=(dayP[t.d]||0)+t.p});let lastD="";
+  const sel=$("fd").value||todayStr;const fl=foTrades.filter(t=>t.d===sel);
   $("list").innerHTML=fl.length
     ?[...fl].reverse().map(t=>{
-        const qtyLabel=Number(t.q)>0?` · Qty: ${t.q}`:"";
-        const hdr="";
-        return hdr+`<div class="row"><div style="flex:1"><b class="${cls(t.p)}" style="float:right;font-size:20px;margin-top:8px">${Math.round(t.p*100)/100}</b><b>${esc(t.s)}${t.s2?" / "+esc(t.s2):""}</b><div style="margin-top:3px">Trades ${t.q||1}${t.fe?` <span style="color:var(--mu)">· Charges ${t.fe}</span>`:""}</div>${t.n?`<small>📝 ${esc(t.n)}</small>`:""}</div>
-        </div>`;
+        const feNum=Number(t.fe)||0;
+        const pVal=Math.round(t.p*100)/100;
+        const sym=(t.s||"")+(t.s2?" / "+t.s2:"");
+        return `<div class="row" style="display:block"><div class="rep-head">${scLogo(sym)}<b>${esc(sym)}</b></div><div class="rep-rows"><div class="rep-row"><span class="rep-lbl">Type</span><span>:</span><span class="rep-val">${t.t==="S"?"Sell":"Buy"}</span></div><div class="rep-row"><span class="rep-lbl">Trades</span><span>:</span><span class="rep-val">Qty: ${t.q||1}</span></div>${feNum?`<div class="rep-row"><span class="rep-lbl">Charges</span><span>:</span><span class="rep-val">${fmt(feNum)}</span></div>`:""}<div class="rep-row"><span class="rep-lbl">Profit / Loss</span><span>:</span><span class="rep-val"><b class="${cls(t.p)}">${fmt(pVal)}</b></span></div>${t.n?`<div class="rep-row"><span class="rep-lbl">Notes</span><span>:</span><span class="rep-val">${esc(t.n)}</span></div>`:""}</div></div>`;
       }).join("")
     :'<div class="empty">No F&amp;O trades on this date</div>';
 
   cal();todayRep();stockRep();
 }
-
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
 $("add").onclick=()=>{
   const tp=$("t").value;
@@ -144,7 +174,8 @@ $("add").onclick=()=>{
     if(!sym){$("sk").style.borderColor="var(--r)";return}
     if(pr===""||isNaN(+pr)){$("pr").style.borderColor="var(--r)";return}
     if(q===""||isNaN(+q)){$("q").style.borderColor="var(--r)";return}
-    T.push({id:Date.now(),d:$("d").value,s:sym,s2:"",k:"S",q:+q,price:+pr,sell:sp===""?null:+sp,sd:sdt||"",t:tp,fe:0,n:"",p:sp===""?0:(+sp-+pr)*+q});
+    const sellVal=sp===""?null:+sp;
+    T.push({id:Date.now(),d:$("d").value,s:sym,s2:"",k:"S",q:+q,price:+pr,sell:sellVal,sd:sdt||"",t:tp,fe:0,n:"",p:sellVal==null?0:(sellVal-+pr)*+q});
     save();
     ["sk","pr","q","sp","sdt"].forEach(i=>$(i).value="");
     render();go("stocks");return;
@@ -161,7 +192,6 @@ $("add").onclick=()=>{
   $("fe").value=DCH||"";
   render();go("fo");
 };
-
 
 function cal(){
   const y=CM.getFullYear(),m=CM.getMonth();
@@ -184,9 +214,15 @@ function cal(){
 
 function todayRep(){
   const d=new Date().toLocaleDateString("en-CA");
+  const dd=x=>x?x.split("-").reverse().join("/"):"";
   const a=T.filter(t=>t.k!=="S"&&t.d===d),s=a.reduce((x,t)=>x+t.p,0);
   $("tr").innerHTML=a.length
-    ?`<b>Today’s P&amp;L: <span class="${cls(s)}">${fmt(s)}</span></b>`+a.map(t=>`<div class="row"><div><b>${esc(t.s)}${t.s2?" / "+esc(t.s2):""}</b> · ${t.t==="L"?"Buy":"Sell"}<small>${t.d}</small></div><b class="${cls(t.p)}">${fmt(t.p)}</b></div>`).join("")
+    ?`<b>Today’s P&amp;L: <span class="${cls(s)}">${fmt(s)}</span></b>`+[...a].reverse().map(t=>{
+        const feNum=Number(t.fe)||0;
+        const pVal=Math.round(t.p*100)/100;
+        const sym=(t.s||"")+(t.s2?" / "+t.s2:"");
+        return `<div class="row" style="display:block"><div class="rep-head">${scLogo(sym)}<b>${esc(sym)}</b></div><div class="rep-rows"><div class="rep-row"><span class="rep-lbl">Date</span><span>:</span><span class="rep-val">${dd(t.d)}</span></div><div class="rep-row"><span class="rep-lbl">Type</span><span>:</span><span class="rep-val">${t.t==="S"?"Sell":"Buy"}</span></div><div class="rep-row"><span class="rep-lbl">Trades</span><span>:</span><span class="rep-val">Qty: ${t.q||1}</span></div>${feNum?`<div class="rep-row"><span class="rep-lbl">Charges</span><span>:</span><span class="rep-val">${fmt(feNum)}</span></div>`:""}<div class="rep-row"><span class="rep-lbl">Profit / Loss</span><span>:</span><span class="rep-val"><b class="${cls(t.p)}">${fmt(pVal)}</b></span></div></div></div>`;
+      }).join("")
     :'<div class="empty">No trades today</div>';
 }
 
@@ -194,28 +230,64 @@ function stockRep(){
   const a=T.filter(t=>t.k==="S");
   $("sl").innerHTML=a.length
     ?[...a].reverse().map(t=>{
-        const val=(t.price||0)*(t.q||0);
-        const dd=x=>x?x.split("-").reverse().join("/"):"-";
-        return `<div class="row"><div style="flex:1;line-height:1.7"><div style="text-align:center"><b style="font-size:19px;font-weight:800">${esc(t.s)}</b></div><div>Buy date ${dd(t.d)}</div><div>Sell date ${dd(t.sd)}</div><div>Quantity ${t.q||"-"}</div><div>Buy ${t.price||"-"} &nbsp;&nbsp;&nbsp; Sell ${t.sell!=null?t.sell:"-"}</div>${t.sell!=null&&t.fe?`<div>Charges ${t.fe}</div>`:""}<div>Profit <b class="${t.sell!=null?cls(t.p):""}">${t.sell!=null?Math.round(t.p*100)/100:"-"}</b></div>${t.sell==null?`<div class="sf" style="margin-top:8px"><button class="sb" data-id="${t.id}">Add sell</button></div>`:""}</div></div>`;
+        const dd=x=>{
+          if(!x)return "";
+          const p=x.split("-");
+          if(p.length!==3)return esc(x);
+          const mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][(+p[1]||1)-1]||p[1];
+          return `${+p[2]} ${mo} ${p[0]}`;
+        };
+        const isSold=t.sell!=null&&!isNaN(+t.sell);
+        const feNum=Number(t.fe)||0;
+        const pnlNum=Number(t.p)||0;
+        return `<div class="row"><div>
+          <div class="sc-top">
+            <div class="sc-brand">${scLogo(t.s)}<b class="sc-name">${esc(t.s)}</b></div>
+            <span class="sc-tag">${SC_TAG_SVG}</span>
+          </div>
+          <div class="sc-rows">
+            <div class="sc-row"><span class="sc-k">Buy date</span><span class="sc-c">:</span><span class="sc-v">${dd(t.d)||"-"}</span></div>
+            <div class="sc-row"><span class="sc-k">Sell date</span><span class="sc-c">:</span><span class="sc-v ${t.sd?"":"mu"}">${t.sd?dd(t.sd):"Not Sold"}</span></div>
+            <div class="sc-row"><span class="sc-k">Quantity</span><span class="sc-c">:</span><span class="sc-v">Qty: ${t.q||0}</span></div>
+            <div class="sc-row"><span class="sc-k">Buy Price</span><span class="sc-c">:</span><span class="sc-v">${fmt(Number(t.price)||0)}</span></div>
+            ${feNum?`<div class="sc-row"><span class="sc-k">Charges</span><span class="sc-c">:</span><span class="sc-v">${fmt(feNum)}</span></div>`:""}
+            <div class="sc-row"><span class="sc-k">Sell Price</span><span class="sc-c">:</span><span class="sc-v">${isSold?fmt(+t.sell):`<button type="button" class="sc-pill sb" data-id="${t.id}">+ Add sell</button>`}</span></div>
+            <div class="sc-row"><span class="sc-k">Profit / Loss</span><span class="sc-c">:</span><span class="sc-v ${isSold?"":"mu"}">${isSold?`<b class="${cls(pnlNum)}">${fmt(Math.round(pnlNum*100)/100)}</b>`:"Open Position"}</span></div>
+          </div>
+          ${!isSold?`<button type="button" class="sc-cta sb" data-id="${t.id}">+ Add Sell Details</button>`:""}
+        </div></div>`;
       }).join("")
     :'<div class="empty">No stock trades yet</div>';
 }
 
 $("tb").onclick=()=>go("trade");
 $("fd").onchange=()=>render();
-$("bk").onclick=()=>go(["capital","theme","currency","charges","pdfgen","applock"].includes(VIEW)?"settings":"report");
+$("bk").onclick=()=>go(VIEW==="sell"?"stocks":["capital","theme","currency","charges","pdfgen","applock"].includes(VIEW)?"settings":"report");
 $("sl").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  const id=b.dataset.id;
-  if(b.classList.contains("sb")){
-    b.parentNode.innerHTML=`<label>Sell date</label><input type="date" class="ssd" value="${new Date().toLocaleDateString("en-CA")}"><label style="margin-top:6px">Sell price</label><input type="number" class="ssp" inputmode="decimal" placeholder="e.g. 1040"><label style="margin-top:6px">Charges</label><input type="number" class="ssc" inputmode="decimal" placeholder="0" onfocus="this.select()"><button class="sv" data-id="${id}">Save sell</button>`;
-  }else if(b.classList.contains("sv")){
-    const w=b.parentNode,sp=w.querySelector(".ssp").value,sdt=w.querySelector(".ssd").value,sc=+w.querySelector(".ssc").value||0;
-    if(sp===""||isNaN(+sp)){w.querySelector(".ssp").style.borderColor="var(--r)";return}
-    const t=T.find(x=>String(x.id)===id);
-    if(t){t.sell=+sp;t.sd=sdt;t.fe=sc;t.p=(+sp-+t.price)*(+t.q||0)-sc;save();render()}
-  }
+  const b=e.target.closest("button");
+  if(!b||!b.classList.contains("sb"))return;
+  openSellPage(b.dataset.id);
 };
+$("sellSave").onclick=()=>{
+  const sp=$("sellp").value;
+  const sdt=$("selld").value;
+  const sc=+$("sellc").value||0;
+  $("sellp").style.borderColor="var(--bd)";
+  $("selle").textContent="";
+  if(sp===""||isNaN(+sp)||+sp<=0){
+    $("sellp").style.borderColor="var(--r)";
+    $("selle").textContent="Enter a valid sell price";
+    return;
+  }
+  const t=T.find(x=>String(x.id)===String(SELL_ID));
+  if(!t)return;
+  t.sell=+sp;
+  t.sd=sdt||new Date().toLocaleDateString("en-CA");
+  t.fe=sc;
+  t.p=(+sp-(+t.price||0))*(+t.q||0)-sc;
+  save();render();SELL_ID=null;go("stocks");
+};
+
 $("tb2").onclick=()=>go("stock");
 $("n3").onclick=()=>go("stocks");
 $("n4").onclick=()=>go("fo");
@@ -232,18 +304,28 @@ $("stats").onchange=e=>{
   }
 };
 
-const hv=()=>["calendar","trade","stock","stocks","fo","profile","settings","capital","theme","currency","charges","pdfgen","applock"].includes(location.hash.slice(1))?location.hash.slice(1):"report";
+const hv=()=>["calendar","trade","stock","stocks","sell","fo","profile","settings","capital","theme","currency","charges","pdfgen","applock"].includes(location.hash.slice(1))?location.hash.slice(1):"report";
 let VIEW=hv();
 
 function show(){
   const isStock=VIEW==="stock";
-  $("fm").hidden=VIEW!=="trade"&&!isStock;
-  $("ph").hidden=!["trade","stock","stocks","fo","profile","settings","capital","theme","currency","charges","pdfgen","applock"].includes(VIEW);$("bk").hidden=$("ph").hidden;
-  $("ph").textContent=VIEW==="applock"?"App lock":VIEW==="pdfgen"?"Generate PDF":VIEW==="theme"?"Theme":VIEW==="currency"?"Currency":VIEW==="charges"?"Default Charges":VIEW==="capital"?"Starting Capital":VIEW==="profile"?"Profile":VIEW==="settings"?"Settings":(VIEW==="trade"||VIEW==="fo")?"F&O Trade Report":"Stock Report";
+  const isTradeForm=VIEW==="trade"||isStock;
+  document.body.classList.toggle("fo-view",VIEW==="trade");
+  const stkT=$("stkToggle");
+  if(stkT){
+    stkT.hidden=!isStock;
+    stkT.style.setProperty("display",isStock?"":"none","important");
+  }
+  $("fm").classList.toggle("fo-form-card",VIEW==="trade");
+  $("fm").classList.toggle("stock-form-plain",isStock);
+  $("fm").hidden=!isTradeForm;
+  $("ph").hidden=!["trade","stock","stocks","sell","fo","profile","settings","capital","theme","currency","charges","pdfgen","applock"].includes(VIEW);$("bk").hidden=$("ph").hidden;
+  $("ph").textContent=VIEW==="sell"?"Add Sell Details":VIEW==="applock"?"App lock":VIEW==="pdfgen"?"Generate PDF":VIEW==="theme"?"Theme":VIEW==="currency"?"Currency":VIEW==="charges"?"Default Charges":VIEW==="capital"?"Starting Capital":VIEW==="profile"?"Profile":VIEW==="settings"?"Settings":(VIEW==="trade"||VIEW==="fo")?"F&O Trade Report":"Stock Report";
   $("list").hidden=VIEW!=="fo";$("fdc").hidden=VIEW!=="fo";
   $("sl").hidden=VIEW!=="stocks";
+  $("sellPage").hidden=VIEW!=="sell";
   document.querySelectorAll(".fo").forEach(e=>e.hidden=isStock);
-  $("stk").hidden=!isStock;$("ty").hidden=true;$("dt").classList.toggle("full",!isStock);
+  $("stk").hidden=!isStock;$("ty").hidden=true;$("dt").classList.toggle("full",VIEW==="trade");
   $("prc").hidden=!isStock;
   $("qt").hidden=!isStock;
   $("stk").style.order=isStock?"-6":"0";
@@ -251,7 +333,7 @@ function show(){
   $("prc").style.order=isStock?"-2":"0";
   $("dt").style.order=isStock?"-5":"0";
   $("qt").style.order=isStock?"-3":"0";$("qt").classList.toggle("full",isStock);$("dt").querySelector("label").textContent=isStock?"Buy date":"Date";
-  $("add").style.marginTop=isStock?"28px":"8px";
+  $("add").style.marginTop=isStock?"28px":"16px";
   document.querySelectorAll(".r").forEach(e=>e.hidden=VIEW!=="report");
   $("v2").hidden=VIEW!=="calendar";$("cpv").hidden=VIEW!=="capital";document.body.classList.toggle("home",VIEW==="report");$("dcp").hidden=VIEW!=="charges";$("thv2").textContent=(THM?THM[0].toUpperCase()+THM.slice(1):"Default")+" ›";$("cuv").textContent=CUR+" ›";$("dcv").textContent=(DCH||"Set")+" ›";if(VIEW==="capital")$("cpi").value=CAP||"";$("pfv").hidden=VIEW!=="profile";$("pgv").hidden=VIEW!=="pdfgen";$("alv").hidden=VIEW!=="applock";if(VIEW==="applock")alRefresh();$("lkv").textContent=(LK.get()?"On":"Off")+" ›";if(VIEW==="pdfgen")pgRefresh();$("stv").hidden=VIEW!=="settings";$("scv").textContent=CAP?fmt(CAP)+" ›":"Set ›";$("cur").value=CUR;$("thm").value=THM;$("dch").value=DCH;
   $("n1").className=VIEW==="report"?"on":"";
@@ -300,7 +382,6 @@ async function doLogout(){
 }
 $("cyes").onclick=()=>{T=[];save();render();$("cfm").hidden=true};
 
-// ---- PDF reports (built in-app, no libraries) ----
 function md5(bytes){
   const K=new Int32Array(64),S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
   for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)|0;
@@ -344,10 +425,10 @@ function pdfCrypt(pw){
 function objKey(key,n){const kk=new Uint8Array(key.length+5);kk.set(key);kk[16]=n&255;kk[17]=(n>>8)&255;kk[18]=(n>>16)&255;return md5(kk).subarray(0,Math.min(key.length+5,16))}
 function buildPdf(title,sub,cols,rows,foot,pw){
   const PW=595,PH=842,M=36,LH=15,TOP=PH-124,BOT=56;
-  const esc=s=>String(s).replace(/[\\()]/g,"\\$&").replace(/[^\x20-\x7e]/g,ch=>ch==="£"?"\\243":ch==="€"?"\\200":"?");
+  const escP=s=>String(s).replace(/[\\()]/g,"\\$&").replace(/[^\x20-\x7e]/g,ch=>ch==="£"?"\\243":ch==="€"?"\\200":"?");
   const tw=(s,sz)=>{let w=0;for(const c of String(s))w+=/[0-9]/.test(c)?.556:(c==="."||c===","||c===" ")?.278:c==="-"?.333:.55;return w*sz};
   const CLR={g:"0.09 0.64 0.29 rg",r:"0.86 0.15 0.15 rg",m:"0.45 g"};
-  const txt=(s,x,y,sz,bold,clr)=>(clr?CLR[clr]:"0 g")+" BT /"+(bold?"F2":"F1")+" "+sz+" Tf "+x.toFixed(1)+" "+y.toFixed(1)+" Td ("+esc(s)+") Tj ET";
+  const txt=(s,x,y,sz,bold,clr)=>(clr?CLR[clr]:"0 g")+" BT /"+(bold?"F2":"F1")+" "+sz+" Tf "+x.toFixed(1)+" "+y.toFixed(1)+" Td ("+escP(s)+") Tj ET";
   const rule=(y,g)=>(g||"0.75")+" G 0.6 w "+M+" "+y.toFixed(1)+" m "+(PW-M)+" "+y.toFixed(1)+" l S";
   const pages=[];let cur,y;
   const cell=(c,i,yy,bold,clr)=>{const col=cols[i],s=c==null?"":String(c);return txt(s,col.r?col.x-tw(s,9):col.x,yy,9,bold,clr)};
@@ -393,12 +474,6 @@ function pdfMoney(n){return (n<0?"-":"")+(CUR==="₹"?"Rs. ":CUR)+Math.abs(n).to
 function pdfDate(x){return x?x.split("-").reverse().join("/"):"-"}
 function toast(t){let d=document.getElementById("toast");if(!d){d=document.createElement("div");d.id="toast";d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:10px 14px;border-radius:10px;z-index:300;max-width:90%;text-align:center;font-size:13px";document.body.appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},3500)}
 async function pdfSave(blob,name){
-  try{
-    if(window.claude&&claude.use){const d=await claude.use("downloads");if(d){await d.save({filename:name,data:blob});return}}
-  }catch(e){
-    if(e&&e.code==="declined")return;
-    toast("PDF saving is not available here. Open the app in Chrome.");return;
-  }
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},3000);
 }
@@ -466,8 +541,6 @@ $("pgv").onclick=e=>{
 $("pgf").onchange=pgRefresh;$("pgto").onchange=pgRefresh;
 $("pgd").onclick=()=>genPdf();
 
-
-// ---- App lock: PIN + fingerprint ----
 const LK={get(){try{return JSON.parse(LS.get("pnl_lock")||"null")}catch(e){return null}},set(o){LS.set("pnl_lock",JSON.stringify(o))},del(){LS.del("pnl_lock")}};
 const u8hex=u=>Array.from(u,x=>x.toString(16).padStart(2,"0")).join("");
 const u8b64=u=>btoa(String.fromCharCode(...u));
@@ -540,7 +613,6 @@ document.addEventListener("visibilitychange",()=>{
 });
 if(LK.get())lkShow();
 
-// App lock settings page
 function alMsg(t,ok){$("alm").style.color=ok?"var(--g)":"var(--r)";$("alm").textContent=t}
 function alRefresh(){
   const l=LK.get();
@@ -574,7 +646,6 @@ show();
   let mode="login";
   const msg=(t,ok)=>{$("am").style.color=ok?"var(--g)":"var(--r)";$("am").textContent=t};
   const errTxt=c=>({EMAIL_EXISTS:"This email is already registered. Please login.",INVALID_LOGIN_CREDENTIALS:"Wrong email or password",INVALID_PASSWORD:"Wrong email or password",EMAIL_NOT_FOUND:"No account found with this email",WEAK_PASSWORD:"Password must be at least 8 characters, with uppercase, lowercase, a number and a special character",INVALID_EMAIL:"Enter a valid email",MISSING_PASSWORD:"Enter your password",TOO_MANY_ATTEMPTS_TRY_LATER:"Too many attempts. Try again later.",USER_DISABLED:"This account is disabled",PASSWORD_DOESNOT_MEET_REQUIREMENTS:"Password must be at least 8 characters, with uppercase, lowercase, a number and a special character"})[(c||"").split(" ")[0]]||"Something went wrong. Check your internet and try again.";
-  const gErr=c=>({"auth/popup-closed-by-user":"Google sign-in was cancelled","auth/cancelled-popup-request":"Google sign-in was cancelled","auth/popup-blocked":"Popup was blocked. Allow popups for this site and try again.","auth/unauthorized-domain":"This website is not allowed in Firebase yet. Add it in Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"Google sign-in is not turned on in Firebase yet.","auth/network-request-failed":"No internet connection. Try again."})[c]||"Google sign-in failed. Please try again.";
   const call=async(ep,body)=>{
     const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+ep+"?key="+FB.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     const j=await r.json();
@@ -583,7 +654,6 @@ show();
   };
   const okEmail=e=>/^\S+@\S+\.\S+$/.test(e);
   const pwErr=p=>p.length<8?"Password must be at least 8 characters":!/[a-z]/.test(p)?"Password needs a lowercase letter (a-z)":!/[A-Z]/.test(p)?"Password needs an uppercase letter (A-Z)":!/[0-9]/.test(p)?"Password needs a number (0-9)":!/[\^$*.\[\]{}()?\-"!@#%&\/\\,><':;|_~`+=]/.test(p)?"Password needs a special character, like @ # $ % & !":"";
-  const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("LOAD_FAILED"));document.head.appendChild(s)});
   async function finishLogin(auth,nm,city){
     const uid=auth.uid,ns=k=>"u:"+uid+":"+k;
     const cloud=await pullCloud(uid,auth.idToken);
@@ -638,7 +708,7 @@ show();
       msg(errTxt(e.message));$("ago").disabled=false;
     }
   };
-const GCID="623082408971-mkd9cvfkta2lt5bgm9a27ic700lc1snf.apps.googleusercontent.com";
+  const GCID="623082408971-mkd9cvfkta2lt5bgm9a27ic700lc1snf.apps.googleusercontent.com";
   const gRedirect=()=>{let p=location.pathname.replace(/index\.html$/,"");if(!p.endsWith("/"))p+="/";return location.origin+p};
   const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,"0")).join("");
   $("agg").onclick=()=>{
@@ -647,7 +717,7 @@ const GCID="623082408971-mkd9cvfkta2lt5bgm9a27ic700lc1snf.apps.googleusercontent
     try{localStorage.setItem("pnl_gs",JSON.stringify({n:n,s:st}))}catch(e){}
     location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(GCID)+"&redirect_uri="+encodeURIComponent(gRedirect())+"&response_type=id_token&scope="+encodeURIComponent("openid email profile")+"&nonce="+n+"&state="+st+"&prompt=select_account";
   };
-function delKeys(p){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.filter(k=>k&&k.indexOf(p)===0).forEach(k=>localStorage.removeItem(k))}
+  function delKeys(p){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.filter(k=>k&&k.indexOf(p)===0).forEach(k=>localStorage.removeItem(k))}
   async function wipeAccount(uid,tok){
     try{await fetch(DOC(uid),{method:"DELETE",headers:{"Authorization":"Bearer "+tok}})}catch(e){}
     const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:delete?key="+FB.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok})});
