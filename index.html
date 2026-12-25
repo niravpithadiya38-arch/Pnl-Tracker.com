@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=1.5">
+<link rel="stylesheet" href="style.css?v=1.6">
 </head>
 <body>
 <div id="au" hidden style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:150;max-width:720px;margin:0 auto">
@@ -22,7 +22,7 @@
 <rect x="14" y="14" width="212" height="150" rx="22" fill="#0b1f17" stroke="#4ade80" stroke-opacity=".35" stroke-width="2"/>
 <g stroke-width="3"><line x1="48" y1="62" x2="48" y2="128" stroke="#4ade80"/><rect x="40" y="76" width="16" height="36" rx="3" fill="#4ade80" stroke="none"/>
 <line x1="84" y1="50" x2="84" y2="120" stroke="#f87171"/><rect x="76" y="62" width="16" height="40" rx="3" fill="#f87171" stroke="none"/>
-<line x1="120" y1="70" x2="120" y2="140" stroke="#4ade80"/><rect x1="112" y="84" width="16" height="42" rx="3" fill="#4ade80" stroke="none"/>
+<line x1="120" y1="70" x2="120" y2="140" stroke="#4ade80"/><rect x="112" y="84" width="16" height="42" rx="3" fill="#4ade80" stroke="none"/>
 <line x1="156" y1="40" x2="156" y2="118" stroke="#4ade80"/><rect x="148" y="52" width="16" height="48" rx="3" fill="#4ade80" stroke="none"/>
 <line x1="192" y1="34" x2="192" y2="100" stroke="#4ade80"/><rect x="184" y="44" width="16" height="40" rx="3" fill="#4ade80" stroke="none"/></g>
 <polyline points="30,138 70,104 108,118 160,60 206,34" stroke="#ffffff" stroke-width="5" stroke-opacity=".9"/>
@@ -124,21 +124,26 @@
 
 <div id="chart" hidden></div>
 
-<div class="card" id="fm" style="margin-top:12px" hidden>
+<div id="stkToggle" class="stk-toggle" hidden role="tablist" aria-label="Trade side">
+  <button type="button" class="stk-pill on" data-side="L">[ Buy ]</button>
+  <button type="button" class="stk-pill" data-side="S">Sell</button>
+</div>
+
+<div id="fm" style="margin-top:12px" hidden>
 <div class="f">
 <div class="full" id="stk" hidden><label>Stock name</label><input id="sk" placeholder="e.g. RELIANCE"></div>
 <div id="dt"><label>Date</label><input type="date" id="d"></div>
+<div class="fo" id="foSym1"><label>Symbol</label><select id="s"><option value="">Select</option><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>SENSEX</option><option>Gold</option><option>Silver</option><option>Crude Oil</option><option>Other</option></select></div>
 <div id="sd" hidden><label>Sell date</label><input type="date" id="sdt"></div>
-<div id="ty"><label>Type</label><select id="t"><option value="L">Buy</option><option value="S">Sell</option></select></div>
+<div id="ty" hidden><label>Type</label><select id="t"><option value="L">Buy</option><option value="S">Sell</option></select></div>
 <div id="prc" hidden><label>Buy price</label><input type="number" id="pr" inputmode="decimal" placeholder="e.g. 987"></div>
 <div id="spc" hidden><label>Sell price</label><input type="number" id="sp" inputmode="decimal" placeholder="e.g. 1040"></div>
 <div id="qt" hidden><label>Quantity</label><input type="number" id="q" inputmode="decimal" placeholder="e.g. 10"></div>
-<div class="full fo"><label>Symbol</label><select id="s"><option value="">Select</option><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>SENSEX</option><option>Gold</option><option>Silver</option><option>Crude Oil</option><option>Other</option></select></div>
-<div class="full fo"><label>Symbol 2 (Optional)</label><select id="s2"><option value="">Select</option><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>SENSEX</option><option>Gold</option><option>Silver</option><option>Crude Oil</option><option>Other</option></select></div>
-<div class="full fo"><label>Trade Quantity</label><input type="number" id="fq" inputmode="numeric" placeholder="e.g. 1"></div>
-<div class="full fo"><label>Charges</label><input type="number" id="fe" inputmode="decimal" placeholder="0" onfocus="this.select()"></div>
-<div class="full fo"><label>Profit / Loss amount (use minus for loss)</label><input type="number" id="pl" inputmode="decimal" placeholder="e.g. 500 or -200"></div>
-<div class="full fo"><label>Notes</label><textarea id="n" rows="2" placeholder="Why did you take this trade? What did you learn?"></textarea></div>
+<div class="foSym1"><label>Symbol 2 </label><select id="s2"><option value="">Select Symbol 2</option><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>SENSEX</option><option>Gold</option><option>Silver</option><option>Crude Oil</option><option>Other</option></select></div>
+<div class="fo"><label>Trade Quantity</label><input type="number" id="fq" inputmode="numeric" placeholder="1"></div>
+<div class="fo"><label>Charges (₹)</label><input type="number" id="fe" inputmode="decimal" placeholder="0" onfocus="this.select()"></div>
+<div class="full fo"><label>Profit / Loss amount (use minus for loss)</label><input type="number" id="pl" inputmode="decimal" placeholder="e.g. +500 or -200"></div>
+<div class="full fo"><label>Notes</label><textarea id="n" rows="3" placeholder="Why did you take this trade? What did you learn?"></textarea></div>
 </div>
 <button id="add">Add trade</button>
 </div>
@@ -187,11 +192,22 @@
 <div class="card" id="list" hidden></div>
 <div class="card" id="sl" hidden></div>
 
+<div class="card" id="sellPage" hidden>
+  <div id="sellStockTitle" style="font-size:17px;font-weight:800;margin-bottom:12px"></div>
+  <div class="f">
+    <div class="full"><label>Sell date</label><input type="date" id="selld"></div>
+    <div class="full"><label>Sell price</label><input type="number" id="sellp" inputmode="decimal" placeholder="e.g. 1040"></div>
+    <div class="full"><label>Charges (₹)</label><input type="number" id="sellc" inputmode="decimal" placeholder="0" onfocus="this.select()"></div>
+  </div>
+  <div id="selle" style="color:var(--r);min-height:18px;margin-top:8px;font-size:13px"></div>
+  <button id="sellSave">Save sell</button>
+</div>
+
 <script>
-/* Safety net: shows any error on screen and removes the splash if the app script fails to start */
 window.addEventListener("error",function(e){var d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:12px/1.4 system-ui,sans-serif;word-break:break-word";document.body.appendChild(d)}d.textContent="App error: "+(e.message||"unknown")+" ("+String(e.filename||"").split("/").pop()+":"+(e.lineno||"?")+")"});
 setTimeout(function(){var s=document.getElementById("sp");if(s&&!window.__appReady)s.hidden=true;if(!window.__appReady&&!document.getElementById("errbox")){var d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:12px/1.4 system-ui,sans-serif";d.textContent="App file app.js did not load. Please check that app.js is uploaded to GitHub.";document.body.appendChild(d)}},5000);
 </script>
-<script src="app.js?v=1.5"></script>
+ <script src="app.js?v=1.6"></script>
+<script src="fo-design.js?v=11"></script>
 </body>
 </html>
