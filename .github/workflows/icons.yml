@@ -1,0 +1,31 @@
+name: make-icons
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: |
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          k = 8
+          im = Image.new("RGB", (192*k, 192*k), "#0b1f17")
+          d = ImageDraw.Draw(im)
+          w = 14*k
+          for line in ([(32,126),(74,84),(108,116),(160,60)], [(126,60),(160,60),(160,94)]):
+              pts = [(x*k, y*k) for x, y in line]
+              d.line(pts, fill="#4ade80", width=w, joint="curve")
+              for x, y in pts:
+                  d.ellipse([x-w/2, y-w/2, x+w/2, y+w/2], fill="#4ade80")
+          for n in (192, 512):
+              im.resize((n, n), Image.LANCZOS).save(f"pnl-{n}.png")
+          PY
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add pnl-192.png pnl-512.png
+          git commit -m "Add app icons" || echo "no change"
+          git push
