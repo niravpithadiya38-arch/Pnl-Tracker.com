@@ -1,7 +1,7 @@
 {
-  "name": "P&L Tracker",
-  "short_name": "P&L Tracker",
-  "description": "Track your F&O and stock trades and your profit and loss.",
+  "id": "./",
+  "name": "PnL Tracker",
+  "short_name": "PnL Tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,23 +9,9 @@
   "background_color": "#111418",
   "theme_color": "#111418",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
