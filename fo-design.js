@@ -161,4 +161,133 @@
     }
     return basePdf(title, sub, cols, rows, foot, pw);
   };
+
+  // Separate "Forgot password" page
+  var login = document.getElementById("aa");
+  var fp = document.createElement("div");
+  fp.className = "scr";
+  fp.hidden = true;
+  var head = login.querySelector(".ahead").cloneNode(true);
+  head.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
+  head.querySelector("h1").textContent = "Forgot your password?";
+  head.querySelector("p").textContent = "We will email you a reset link";
+  fp.appendChild(head);
+  var sheet = document.createElement("div");
+  sheet.className = "asheet";
+  sheet.innerHTML =
+    '<div class="atitle">Forgot Password</div><div class="asub">Enter the email of your account</div>' +
+    '<div class="af"><input type="email" placeholder="Enter your email address" autocomplete="username" aria-label="Email" style="padding-left:18px"></div>' +
+    '<button type="button" class="big">Send reset link</button>' +
+    '<div role="status" style="min-height:40px;margin-top:14px;text-align:center;font-size:14px"></div>' +
+    '<div style="text-align:center"><span class="alink">‹ Back to Login</span></div>';
+  fp.appendChild(sheet);
+  document.getElementById("au").appendChild(fp);
+
+  var email = sheet.querySelector("input");
+  var send = sheet.querySelector(".big");
+  var note = sheet.querySelector("[role=status]");
+  function say(text, ok) { note.style.color = ok ? "var(--g)" : "var(--r)"; note.textContent = text; }
+
+  document.getElementById("afg").onclick = function () {
+    email.value = document.getElementById("ae").value.trim();
+    say("", true);
+    login.hidden = true;
+    fp.hidden = false;
+  };
+  sheet.querySelector("span.alink").onclick = function () { fp.hidden = true; login.hidden = false; };
+  send.onclick = async function () {
+    var em = email.value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(em)) { say("Enter a valid email", false); return; }
+    send.disabled = true;
+    say("Please wait...", true);
+    try {
+      var r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=" + FB.apiKey, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestType: "PASSWORD_RESET", email: em })
+      });
+      var j = await r.json();
+      var msg = (j.error && j.error.message) || "";
+      if (!r.ok && msg !== "EMAIL_NOT_FOUND") throw new Error(msg);
+      if (r.ok) rawset("pnl_rst_at", String(Date.now()));
+      say("If an account exists for this email, a reset link has been sent. Check inbox and spam.", true);
+    } catch (e) {
+      say("Could not send the link. Check your internet and try again.", false);
+    }
+    send.disabled = false;
+  };
+
+  // Phone back button: ask before leaving the app
+  var ex = document.createElement("div");
+  ex.hidden = true;
+  ex.style.cssText = "position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px";
+  ex.innerHTML = '<div style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;width:100%;max-width:320px"><b>Exit app?</b>' +
+    '<div id="exm" style="color:var(--mu);margin:8px 0 14px"></div><div style="display:flex;gap:8px">' +
+    '<button type="button" data-a="no" style="margin:0;background:none;color:var(--tx);border:1px solid var(--bd)">No</button>' +
+    '<button type="button" data-a="yes" style="margin:0">Yes</button></div></div>';
+  document.body.appendChild(ex);
+  var exText = ex.querySelector("#exm");
+  var armed = false;
+
+  function arm() { // the browser only honours this after the first tap
+    if (armed) return;
+    armed = true;
+    history.replaceState({ exitGuard: 1 }, "");
+    history.pushState({}, "", location.href);
+  }
+  document.addEventListener("click", function (e) { if (!ex.contains(e.target)) arm(); }, true);
+  window.addEventListener("popstate", function (e) {
+    if (e.state && e.state.exitGuard) {
+      exText.textContent = "Do you want to close PnL Tracker?";
+      ex.hidden = false;
+    }
+  });
+  ex.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.a === "no") {
+      ex.hidden = true;
+      history.pushState({}, "", location.href);
+    } else {
+      history.back();
+      window.close();
+      exText.textContent = "Press the back button once more to close.";
+    }
+  });
+
+  // Show the app logo whenever a fingerprint check is running
+  var fpv = document.createElement("div");
+  fpv.hidden = true;
+  fpv.style.cssText = "position:fixed;inset:0;z-index:240;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding-top:90px;gap:14px";
+  fpv.innerHTML = '<img src="pnl-192.png" alt="" width="96" height="96" style="border-radius:20px"><b style="font-size:24px">PnL Tracker</b><span style="color:var(--mu)">Verify your fingerprint</span>';
+  document.body.appendChild(fpv);
+  if (navigator.credentials) {
+    var baseGet = navigator.credentials.get.bind(navigator.credentials);
+    navigator.credentials.get = async function (options) {
+      fpv.hidden = false;
+      try { return await baseGet(options); }
+      finally { fpv.hidden = true; }
+    };
+  }
+
+  // Turning Fingerprint off also needs the fingerprint
+  var sw = document.getElementById("lkft");
+  var baseChange = sw.onchange;
+  sw.onchange = async function (e) {
+    var l = LK.get();
+    if (sw.checked || !l || !l.fp) return baseChange.call(sw, e);
+    sw.checked = true; // stays on until the fingerprint is verified
+    try {
+      await navigator.credentials.get({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        allowCredentials: [{ type: "public-key", id: b64u8(l.fp), transports: ["internal"] }],
+        userVerification: "required", timeout: 60000 } });
+      l.fp = "";
+      LK.set(l);
+      alRefresh();
+      alMsg("Fingerprint turned off", true);
+    } catch (err) {
+      alMsg("Fingerprint not verified. It is still on.");
+    }
+  };
 })();
