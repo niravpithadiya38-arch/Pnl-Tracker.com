@@ -1,5 +1,5 @@
-const CACHE="pnl-v1.7";
-const FILES=["./","index.html","style.css","app.js","fo-design.js?v=12","manifest.webmanifest","pnl-192.png","pnl-512.png"];
+const CACHE="pnl-v1.8";
+const FILES=["./","index.html","style.css","app.js","extra.js","fo-design.js?v=12","manifest.webmanifest","pnl-192.png","pnl-512.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
