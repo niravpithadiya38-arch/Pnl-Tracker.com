@@ -1,31 +1,228 @@
-name: make-icons
+name: build-apk
 on: workflow_dispatch
-permissions:
-  contents: write
 jobs:
-  icons:
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pillow
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
       - run: |
-          python - <<'PY'
-          from PIL import Image, ImageDraw
-          k = 8
-          im = Image.new("RGB", (192*k, 192*k), "#0b1f17")
-          d = ImageDraw.Draw(im)
-          w = 14*k
-          for line in ([(32,126),(74,84),(108,116),(160,60)], [(126,60),(160,60),(160,94)]):
-              pts = [(x*k, y*k) for x, y in line]
-              d.line(pts, fill="#4ade80", width=w, joint="curve")
-              for x, y in pts:
-                  d.ellipse([x-w/2, y-w/2, x+w/2, y+w/2], fill="#4ade80")
-          for n in (192, 512):
-              im.resize((n, n), Image.LANCZOS).save(f"pnl-{n}.png")
-          PY
-      - run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add pnl-192.png pnl-512.png
-          git commit -m "Add app icons" || echo "no change"
-          git push
+          flutter create --org com.niravpithadiya --project-name pnltracker app
+          cp icon.png app/
+          rm -rf app/test
+          cd app
+
+          cat > lib/main.dart << 'EOF'
+          import 'dart:convert';
+          import 'dart:io';
+          import 'dart:math';
+          import 'package:flutter/material.dart';
+          import 'package:flutter/services.dart';
+          import 'package:webview_flutter/webview_flutter.dart';
+          import 'package:local_auth/local_auth.dart';
+          import 'package:share_plus/share_plus.dart';
+
+          const bar = Color(0xFF1C2026);
+          const page = Color(0xFF111419);
+
+          void main() => runApp(MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: ThemeData.dark(),
+              home: const Web()));
+
+          class Web extends StatefulWidget {
+            const Web({super.key});
+            @override
+            State<Web> createState() => _WebState();
+          }
+
+          class _WebState extends State<Web> with SingleTickerProviderStateMixin {
+            late final WebViewController c;
+            late final AnimationController a;
+            bool loading = true;
+
+            @override
+            void initState() {
+              super.initState();
+              a = AnimationController(
+                  vsync: this, duration: const Duration(milliseconds: 1600))
+                ..repeat();
+              c = WebViewController()
+                ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                ..setBackgroundColor(page)
+                ..addJavaScriptChannel('PnlNative',
+                    onMessageReceived: (m) => native(m.message))
+                ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) async {
+                  await Future.delayed(const Duration(milliseconds: 700));
+                  if (mounted && loading) {
+                    setState(() => loading = false);
+                    a.stop();
+                  }
+                }))
+                ..loadRequest(Uri.parse(
+                    'https://niravpithadiya38-arch.github.io/Pnl-Tracker.com/'));
+            }
+
+            @override
+            void dispose() {
+              a.dispose();
+              super.dispose();
+            }
+
+            Future<void> native(String msg) async {
+              final m = jsonDecode(msg);
+              if (m['t'] == 'fp') {
+                bool ok = false;
+                try {
+                  ok = await LocalAuthentication().authenticate(
+                      localizedReason: "PnL Tracker needs to verify that it's you");
+                } catch (_) {}
+                c.runJavaScript('window.pnlDone(${m['id']}, $ok)');
+              } else {
+                final f = File('${Directory.systemTemp.path}/${m['name']}');
+                await f.writeAsBytes(base64Decode(m['data']));
+                await SharePlus.instance.share(
+                    ShareParams(files: [XFile(f.path, mimeType: 'application/pdf')]));
+              }
+            }
+
+            Future<void> back() async {
+              final r = await c.runJavaScriptReturningResult(
+                  "window.pnlBack ? window.pnlBack() : 'other'");
+              if (r.toString().contains('other') && await c.canGoBack()) {
+                c.goBack();
+                return;
+              }
+              if (r.toString().contains('moved') || !mounted) return;
+              final exit = await showDialog<bool>(
+                context: context,
+                builder: (d) => AlertDialog(
+                  backgroundColor: bar,
+                  title: const Text('Are you sure you want to leave?'),
+                  actions: [
+                    FilledButton(
+                        style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFFEF4444),
+                            foregroundColor: Colors.white),
+                        onPressed: () => Navigator.pop(d, true),
+                        child: const Text("Yes, I'm sure")),
+                    TextButton(
+                        onPressed: () => Navigator.pop(d, false),
+                        child: const Text('No, I continue')),
+                  ],
+                ),
+              );
+              if (exit == true) SystemNavigator.pop();
+            }
+
+            Widget splash() => Container(
+                  color: page,
+                  width: double.infinity,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: Image.asset('icon.png', width: 120, height: 120)),
+                      const SizedBox(height: 24),
+                      const Text('PnL Tracker',
+                          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      const Text('Track your Trades',
+                          style: TextStyle(fontSize: 15, color: Color(0xFF9CA3AF))),
+                      const SizedBox(height: 90),
+                      SizedBox(
+                        height: 50,
+                        child: AnimatedBuilder(
+                          animation: a,
+                          builder: (_, __) => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: List.generate(3, (i) {
+                              final h = max(0.0, sin(2 * pi * (a.value - i * 0.17)));
+                              return SizedBox(
+                                width: 30,
+                                child: Center(
+                                  heightFactor: 1,
+                                  child: Transform.translate(
+                                    offset: Offset(0, -28 * h),
+                                    child: Container(
+                                      width: 16 - 3 * h,
+                                      height: 16 + 3 * h,
+                                      decoration: const BoxDecoration(
+                                          color: Colors.white, shape: BoxShape.circle),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+
+            @override
+            Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: SystemUiOverlayStyle.light.copyWith(statusBarColor: bar),
+                  child: PopScope(
+                    canPop: false,
+                    onPopInvokedWithResult: (didPop, result) {
+                      if (!didPop) back();
+                    },
+                    child: Scaffold(
+                      backgroundColor: bar,
+                      // SafeArea nathi: website pote upar-niche ni jagya sambhale che
+                      body: Stack(children: [
+                        WebViewWidget(controller: c),
+                        if (loading) Positioned.fill(child: splash()),
+                      ]),
+                    ),
+                  ),
+                );
+          }
+          EOF
+
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:label="pnltracker"|android:label="PnL Tracker"|' android/app/src/main/AndroidManifest.xml
+
+          # app khulta white screen na aave
+          for f in android/app/src/main/res/drawable*/launch_background.xml; do
+          cat > "$f" << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><shape><solid android:color="#111419"/></shape></item>
+          </layer-list>
+          EOF
+          done
+          for d in values-v31 values-night-v31; do
+          mkdir -p android/app/src/main/res/$d
+          cat > android/app/src/main/res/$d/styles.xml << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+                  <item name="android:windowSplashScreenBackground">#111419</item>
+              </style>
+          </resources>
+          EOF
+          done
+
+          sed -i 's/^  uses-material-design: true/  uses-material-design: true\n  assets:\n    - icon.png/' pubspec.yaml
+          sed -i 's/FlutterActivity/FlutterFragmentActivity/g' android/app/src/main/kotlin/com/niravpithadiya/pnltracker/MainActivity.kt
+          sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          flutter pub add webview_flutter local_auth:2.3.0 share_plus dev:flutter_launcher_icons
+          printf 'flutter_launcher_icons:\n  android: true\n  image_path: icon.png\n  min_sdk_android: 21\n' > flutter_launcher_icons.yaml
+          dart run flutter_launcher_icons
+          flutter build apk --debug --build-name=1.6 --build-number=16
+          cp build/app/outputs/flutter-apk/app-debug.apk ../PnL-Tracker-v1.6.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PnL-Tracker-v1.6
+          path: PnL-Tracker-v1.6.apk
