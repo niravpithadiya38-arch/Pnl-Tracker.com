@@ -433,11 +433,13 @@ function buildPdf(title,sub,cols,rows,foot,pw){
   const pages=[];let cur,y;
   const cell=(c,i,yy,bold,clr)=>{const col=cols[i],s=c==null?"":String(c);return txt(s,col.r?col.x-tw(s,9):col.x,yy,9,bold,clr)};
   const logo=()=>{
-    const X0=M,Y0=PH-64,S=30,k=S/192,R=7,c=R*0.5523,x1=X0,y1=Y0,x2=X0+S,y2=Y0+S;
-    const px=v=>(X0+v*k).toFixed(2),py=v=>(Y0+(192-v)*k).toFixed(2);
-    const bg="0.106 0.125 0.149 rg "+(x1+R)+" "+y1+" m "+(x2-R)+" "+y1+" l "+(x2-R+c)+" "+y1+" "+x2+" "+(y1+R-c)+" "+x2+" "+(y1+R)+" c "+x2+" "+(y2-R)+" l "+x2+" "+(y2-R+c)+" "+(x2-R+c)+" "+y2+" "+(x2-R)+" "+y2+" c "+(x1+R)+" "+y2+" l "+(x1+R-c)+" "+y2+" "+x1+" "+(y2-R+c)+" "+x1+" "+(y2-R)+" c "+x1+" "+(y1+R)+" l "+x1+" "+(y1+R-c)+" "+(x1+R-c)+" "+y1+" "+(x1+R)+" "+y1+" c f";
-    const ln="0.29 0.87 0.5 RG "+(14*k).toFixed(2)+" w 1 J 1 j "+px(32)+" "+py(126)+" m "+px(74)+" "+py(84)+" l "+px(108)+" "+py(116)+" l "+px(160)+" "+py(60)+" l S "+px(126)+" "+py(60)+" m "+px(160)+" "+py(60)+" l "+px(160)+" "+py(94)+" l S";
-    return bg+"\n"+ln;
+    const k=30/1024,x=v=>(M+v*k).toFixed(2),y=v=>(PH-64+(1024-v)*k).toFixed(2);
+    const box=(c,l,t,w,h)=>c+" rg "+x(l)+" "+y(t+h)+" "+(w*k).toFixed(2)+" "+(h*k).toFixed(2)+" re f";
+    const o=[box("0.47 0.58 0.39",0,0,1024,1024)];
+    [[196,744,96],[356,630,210],[536,750,90],[716,570,270]].forEach((c,i)=>o.push(box(i%2?"0.61 0.11 0.11":"0.04 0.31 0.16",c[0],c[1],80,c[2])));
+    const line=p=>x(p[0])+" "+y(p[1])+" m "+x(p[2])+" "+y(p[3])+" l "+(p.length>4?x(p[4])+" "+y(p[5])+" l "+x(p[6])+" "+y(p[7])+" l ":"")+"S";
+    o.push("0.03 0.22 0.12 RG "+(76*k).toFixed(2)+" w 1 J 1 j "+line([170,672,396,448,576,622,854,320])+" "+line([672,320,854,320,854,500]));
+    return o.join("\n");
   };
   const newPage=()=>{cur=[];pages.push(cur);cur.push(logo());cur.push(txt("PnL Tracker",M+40,PH-46,16,true));cur.push(txt("Track your trades. Grow your capital.",M+40,PH-59,8,false,"m"));cur.push(rule(PH-74,"0.8"));cur.push(txt(title,M,PH-94,14,true));cur.push(txt(sub,M,PH-108,9,false,"m"));
     y=TOP;cols.forEach((c,i)=>cur.push(cell(c.h,i,y,true)));cur.push(rule(y-5,"0.4"));y-=LH+4};
