@@ -159,7 +159,7 @@ function render(){
         const feNum=Number(t.fe)||0;
         const pVal=Math.round(t.p*100)/100;
         const sym=(t.s||"")+(t.s2?" / "+t.s2:"");
-        return `<div class="row" style="display:block"><div class="rep-head">${scLogo(sym)}<b>${esc(sym)}</b></div><div class="rep-rows"><div class="rep-row"><span class="rep-lbl">Type</span><span>:</span><span class="rep-val">${t.t==="S"?"Sell":"Buy"}</span></div><div class="rep-row"><span class="rep-lbl">Trades</span><span>:</span><span class="rep-val">Qty: ${t.q||1}</span></div>${feNum?`<div class="rep-row"><span class="rep-lbl">Charges</span><span>:</span><span class="rep-val">${fmt(feNum)}</span></div>`:""}<div class="rep-row"><span class="rep-lbl">Profit / Loss</span><span>:</span><span class="rep-val"><b class="${cls(t.p)}">${fmt(pVal)}</b></span></div>${t.n?`<div class="rep-row"><span class="rep-lbl">Notes</span><span>:</span><span class="rep-val">${esc(t.n)}</span></div>`:""}</div></div>`;
+        return `<div data-eid="${t.id}" class="row" style="display:block"><div class="rep-head">${scLogo(sym)}<b>${esc(sym)}</b></div><div class="rep-rows"><div class="rep-row"><span class="rep-lbl">Type</span><span>:</span><span class="rep-val">${t.t==="S"?"Sell":"Buy"}</span></div><div class="rep-row"><span class="rep-lbl">Trades</span><span>:</span><span class="rep-val">Qty: ${t.q||1}</span></div>${feNum?`<div class="rep-row"><span class="rep-lbl">Charges</span><span>:</span><span class="rep-val">${fmt(feNum)}</span></div>`:""}<div class="rep-row"><span class="rep-lbl">Profit / Loss</span><span>:</span><span class="rep-val"><b class="${cls(t.p)}">${fmt(pVal)}</b></span></div>${t.n?`<div class="rep-row"><span class="rep-lbl">Notes</span><span>:</span><span class="rep-val">${esc(t.n)}</span></div>`:""}</div></div>`;
       }).join("")
     :'<div class="empty">No F&amp;O trades on this date</div>';
 
@@ -221,7 +221,7 @@ function todayRep(){
         const feNum=Number(t.fe)||0;
         const pVal=Math.round(t.p*100)/100;
         const sym=(t.s||"")+(t.s2?" / "+t.s2:"");
-        return `<div class="row" style="display:block"><div class="rep-head">${scLogo(sym)}<b>${esc(sym)}</b></div><div class="rep-rows"><div class="rep-row"><span class="rep-lbl">Date</span><span>:</span><span class="rep-val">${dd(t.d)}</span></div><div class="rep-row"><span class="rep-lbl">Type</span><span>:</span><span class="rep-val">${t.t==="S"?"Sell":"Buy"}</span></div><div class="rep-row"><span class="rep-lbl">Trades</span><span>:</span><span class="rep-val">Qty: ${t.q||1}</span></div>${feNum?`<div class="rep-row"><span class="rep-lbl">Charges</span><span>:</span><span class="rep-val">${fmt(feNum)}</span></div>`:""}<div class="rep-row"><span class="rep-lbl">Profit / Loss</span><span>:</span><span class="rep-val"><b class="${cls(t.p)}">${fmt(pVal)}</b></span></div></div></div>`;
+        return `<div data-eid="${t.id}" class="row" style="display:block"><div class="rep-head">${scLogo(sym)}<b>${esc(sym)}</b></div><div class="rep-rows"><div class="rep-row"><span class="rep-lbl">Date</span><span>:</span><span class="rep-val">${dd(t.d)}</span></div><div class="rep-row"><span class="rep-lbl">Type</span><span>:</span><span class="rep-val">${t.t==="S"?"Sell":"Buy"}</span></div><div class="rep-row"><span class="rep-lbl">Trades</span><span>:</span><span class="rep-val">Qty: ${t.q||1}</span></div>${feNum?`<div class="rep-row"><span class="rep-lbl">Charges</span><span>:</span><span class="rep-val">${fmt(feNum)}</span></div>`:""}<div class="rep-row"><span class="rep-lbl">Profit / Loss</span><span>:</span><span class="rep-val"><b class="${cls(t.p)}">${fmt(pVal)}</b></span></div></div></div>`;
       }).join("")
     :'<div class="empty">No trades today</div>';
 }
@@ -240,7 +240,7 @@ function stockRep(){
         const isSold=t.sell!=null&&!isNaN(+t.sell);
         const feNum=Number(t.fe)||0;
         const pnlNum=Number(t.p)||0;
-        return `<div class="row"><div>
+        return `<div data-eid="${t.id}" class="row"><div>
           <div class="sc-top">
             <div class="sc-brand">${scLogo(t.s)}<b class="sc-name">${esc(t.s)}</b></div>
             <span class="sc-tag">${SC_TAG_SVG}</span>
