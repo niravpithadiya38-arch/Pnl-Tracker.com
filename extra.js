@@ -33,8 +33,32 @@
     else sheet("Delete "+names[k]+"?","<div style='color:var(--mu)'>This cannot be undone."+(k==="A"?" Capital entries are deleted too.":"")+"</div><button class='red' data-y='"+k+"'>Yes, delete</button>");
   };
 
+  // F&O ane Stock entry edit
+  function addBtn(){document.querySelectorAll("[data-eid]:not([data-ok])").forEach(function(r){r.dataset.ok=1;var b=document.createElement("button");b.type="button";b.textContent="✏️ Edit";b.style.cssText="display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--bd);background:none;color:inherit";b.onclick=function(e){e.stopPropagation();edit(+r.dataset.eid)};(r.style.display==="block"?r:r.firstElementChild||r).appendChild(b)})}
+  new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});addBtn();
+  var ed=document.createElement("div");ed.id="es";ed.hidden=true;ed.style.cssText="position:fixed;inset:0;z-index:121;background:var(--bg,#111419);overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 30px";document.body.appendChild(ed);
+  function edit(id){
+    var t=T.find(function(v){return v.id===id});if(!t)return;
+    var S=t.k==="S";
+    var f=[["d","Date","date",t.d],["s","Name","text",t.s],["q","Quantity","number",t.q||1]].concat(S?[["price","Buy price","number",t.price],["sell","Sell price","number",t.sell],["sd","Sell date","date",t.sd]]:[["s2","Second name","text",t.s2],["pl","Profit / Loss (before charges)","number",Math.round((t.p+(+t.fe||0))*100)/100],["n","Note","text",t.n]]).concat([["fe","Charges","number",t.fe||0]]);
+    ed.innerHTML="<b style='font-size:22px'>Edit entry</b>"+f.map(function(i){return "<label style='display:block;margin-top:10px'>"+i[1]+"<input data-f='"+i[0]+"' type='"+i[2]+"' step='any' style='width:100%'></label>"}).join("")+"<button id='esv' style='width:100%;margin-top:18px;padding:14px;border-radius:14px;background:#60a5fa;color:#0b1220'>Save changes</button><button id='esx' style='width:100%;margin-top:8px;padding:14px;border-radius:14px'>Cancel</button>";
+    var el=function(k){return ed.querySelector("[data-f="+k+"]")};
+    f.forEach(function(i){el(i[0]).value=i[3]==null?"":i[3]});
+    ed.hidden=false;
+    $("esx").onclick=function(){ed.hidden=true};
+    $("esv").onclick=function(){
+      var v=function(k){return el(k).value.trim()},need=["d","s","q",S?"price":"pl"];
+      if(need.some(function(k){return v(k)===""})){toast("Please fill all required fields");return}
+      t.d=v("d");t.s=v("s");t.q=+v("q");t.fe=+v("fe")||0;
+      if(S){t.price=+v("price");t.sell=v("sell")===""?null:+v("sell");t.sd=v("sd");t.p=t.sell==null?0:(t.sell-t.price)*t.q-t.fe}
+      else{t.s2=v("s2");t.n=v("n");t.p=+v("pl")-t.fe}
+      ed.hidden=true;save();render();show();toast("Entry updated");
+    };
+  }
+
   // APK back button
   window.pnlBack=function(){
+    if(!ed.hidden){ed.hidden=true;return "moved"}
     if(!cs.hidden){cs.hidden=true;return "moved"}
     if(VIEW!=="report"){go("report");return "moved"}
     return "home";
@@ -42,7 +66,7 @@
 
   if(!window.PnlNative)return; // below: APK only
   var wait={},n=0;
-  window.pnlDone=function(id,ok){if(wait[id])wait[id](ok);delete wait[id]};
+  window.pnlDone=function(id,ok,err){if(err)toast("Fingerprint: "+err);if(wait[id])wait[id](ok);delete wait[id]};
   function finger(){return new Promise(function(res,rej){var id=++n;wait[id]=function(ok){if(ok)res({rawId:new Uint8Array([1,2,3,4]).buffer});else rej(new DOMException("cancel","NotAllowedError"))};PnlNative.postMessage(JSON.stringify({t:"fp",id:id}))})}
   Object.defineProperty(navigator,"credentials",{configurable:true,value:{create:finger,get:finger}});
   pdfSave=async function(blob,name){var r=new FileReader();r.onload=function(){PnlNative.postMessage(JSON.stringify({t:"pdf",name:name,data:r.result.split(",")[1]}))};r.readAsDataURL(blob)};
