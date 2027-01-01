@@ -26,6 +26,7 @@ jobs:
           import 'package:flutter/services.dart';
           import 'package:webview_flutter/webview_flutter.dart';
           import 'package:local_auth/local_auth.dart';
+          import 'package:webview_flutter_android/webview_flutter_android.dart';
           import 'package:share_plus/share_plus.dart';
 
           const bar = Color(0xFF1C2026);
@@ -67,6 +68,10 @@ jobs:
                 }))
                 ..loadRequest(Uri.parse(
                     'https://niravpithadiya38-arch.github.io/Pnl-Tracker.com/'));
+              // phone na mota font thi page moto na thay
+              if (c.platform is AndroidWebViewController) {
+                (c.platform as AndroidWebViewController).setTextZoom(100);
+              }
             }
 
             @override
@@ -79,11 +84,16 @@ jobs:
               final m = jsonDecode(msg);
               if (m['t'] == 'fp') {
                 bool ok = false;
+                String err = '';
                 try {
                   ok = await LocalAuthentication().authenticate(
                       localizedReason: "PnL Tracker needs to verify that it's you");
-                } catch (_) {}
-                c.runJavaScript('window.pnlDone(${m['id']}, $ok)');
+                } on PlatformException catch (e) {
+                  err = e.code;
+                } catch (e) {
+                  err = '$e';
+                }
+                c.runJavaScript('window.pnlDone(${m['id']}, $ok, ${jsonEncode(err)})');
               } else {
                 final f = File('${Directory.systemTemp.path}/${m['name']}');
                 await f.writeAsBytes(base64Decode(m['data']));
@@ -217,7 +227,7 @@ jobs:
           sed -i 's/^  uses-material-design: true/  uses-material-design: true\n  assets:\n    - icon.png/' pubspec.yaml
           sed -i 's/FlutterActivity/FlutterFragmentActivity/g' android/app/src/main/kotlin/com/niravpithadiya/pnltracker/MainActivity.kt
           sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
-          flutter pub add webview_flutter local_auth:2.3.0 share_plus dev:flutter_launcher_icons
+          flutter pub add webview_flutter webview_flutter_android local_auth:2.3.0 share_plus dev:flutter_launcher_icons
           printf 'flutter_launcher_icons:\n  android: true\n  image_path: icon.png\n  min_sdk_android: 21\n' > flutter_launcher_icons.yaml
           dart run flutter_launcher_icons
           flutter build apk --debug --build-name=1.6 --build-number=16
