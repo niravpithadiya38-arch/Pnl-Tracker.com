@@ -12,7 +12,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: |
+      - env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KP: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p ~/.android && rm -f ~/.android/debug.keystore
+          echo "$KS" | base64 -d > /tmp/k.p12
+          keytool -importkeystore -noprompt -srckeystore /tmp/k.p12 -srcstoretype pkcs12 -srcstorepass "$KP" -srcalias pnl -destkeystore ~/.android/debug.keystore -deststoretype pkcs12 -deststorepass android -destalias androiddebugkey -destkeypass android
           flutter create --org com.niravpithadiya --project-name pnltracker app
           cp icon.png app/
           rm -rf app/test
@@ -26,6 +32,7 @@ jobs:
           import 'package:flutter/services.dart';
           import 'package:webview_flutter/webview_flutter.dart';
           import 'package:local_auth/local_auth.dart';
+          import 'package:google_sign_in/google_sign_in.dart';
           import 'package:webview_flutter_android/webview_flutter_android.dart';
           import 'package:share_plus/share_plus.dart';
 
@@ -59,8 +66,13 @@ jobs:
                 ..setBackgroundColor(page)
                 ..addJavaScriptChannel('PnlNative',
                     onMessageReceived: (m) => native(m.message))
-                ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) async {
-                  await Future.delayed(const Duration(milliseconds: 700));
+                ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) {
+                  final u = Uri.parse(r.url);
+                  if (u.host != 'accounts.google.com') return NavigationDecision.navigate;
+                  google(u);
+                  return NavigationDecision.prevent;
+                }, onPageFinished: (_) async {
+                  await Future.delayed(const Duration(milliseconds: 100));
                   if (mounted && loading) {
                     setState(() => loading = false);
                     a.stop();
@@ -102,6 +114,26 @@ jobs:
               }
             }
 
+            Future<void> google(Uri u) async {
+              final g = GoogleSignIn(
+                  scopes: ['email', 'profile'],
+                  serverClientId:
+                      '831308303474-90cn96qu91h9ph69jfpelogp4k5gu07j.apps.googleusercontent.com');
+              String tail;
+              try {
+                await g.signOut();
+                final acc = await g.signIn();
+                if (acc == null) return;
+                final t = (await acc.authentication).idToken;
+                tail = 'id_token=$t';
+              } on PlatformException catch (e) {
+                tail = 'error=${Uri.encodeComponent(e.message ?? e.code)}';
+              }
+              final state = Uri.encodeComponent(u.queryParameters['state'] ?? '');
+              final to = jsonEncode('${u.queryParameters['redirect_uri']}#$tail&state=$state');
+              await c.runJavaScript('location.replace($to);location.reload()');
+            }
+
             Future<void> back() async {
               final r = await c.runJavaScriptReturningResult(
                   "window.pnlBack ? window.pnlBack() : 'other'");
@@ -131,53 +163,7 @@ jobs:
               if (exit == true) SystemNavigator.pop();
             }
 
-            Widget splash() => Container(
-                  color: page,
-                  width: double.infinity,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ClipRRect(
-                          borderRadius: BorderRadius.circular(28),
-                          child: Image.asset('icon.png', width: 120, height: 120)),
-                      const SizedBox(height: 24),
-                      const Text('PnL Tracker',
-                          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      const Text('Track your Trades',
-                          style: TextStyle(fontSize: 15, color: Color(0xFF9CA3AF))),
-                      const SizedBox(height: 90),
-                      SizedBox(
-                        height: 50,
-                        child: AnimatedBuilder(
-                          animation: a,
-                          builder: (_, __) => Row(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: List.generate(3, (i) {
-                              final h = max(0.0, sin(2 * pi * (a.value - i * 0.17)));
-                              return SizedBox(
-                                width: 30,
-                                child: Center(
-                                  heightFactor: 1,
-                                  child: Transform.translate(
-                                    offset: Offset(0, -28 * h),
-                                    child: Container(
-                                      width: 16 - 3 * h,
-                                      height: 16 + 3 * h,
-                                      decoration: const BoxDecoration(
-                                          color: Colors.white, shape: BoxShape.circle),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
+            Widget splash() => Container(color: page);
 
             @override
             Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -227,10 +213,10 @@ jobs:
           sed -i 's/^  uses-material-design: true/  uses-material-design: true\n  assets:\n    - icon.png/' pubspec.yaml
           sed -i 's/FlutterActivity/FlutterFragmentActivity/g' android/app/src/main/kotlin/com/niravpithadiya/pnltracker/MainActivity.kt
           sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
-          flutter pub add webview_flutter webview_flutter_android local_auth:2.3.0 share_plus dev:flutter_launcher_icons
+          flutter pub add webview_flutter webview_flutter_android local_auth:2.3.0 share_plus google_sign_in:6.2.2 dev:flutter_launcher_icons
           printf 'flutter_launcher_icons:\n  android: true\n  image_path: icon.png\n  min_sdk_android: 21\n' > flutter_launcher_icons.yaml
           dart run flutter_launcher_icons
-          flutter build apk --debug --build-name=1.6 --build-number=16
+          flutter build apk --debug --build-name=1.6 --build-number=17
           cp build/app/outputs/flutter-apk/app-debug.apk ../PnL-Tracker-v1.6.apk
       - uses: actions/upload-artifact@v4
         with:
