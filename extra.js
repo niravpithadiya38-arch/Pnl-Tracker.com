@@ -5,17 +5,30 @@
   "#cs{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);backdrop-filter:blur(5px);display:flex;align-items:flex-end}#cs>div{width:100%;max-width:720px;margin:auto auto 0;background:#232b38;border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center}#cs button{padding:15px;border-radius:16px;background:#2f3949;color:#fff}#cs button.red{background:#4a1d24;color:#fca5a5;border:1px solid #ef4444}";
   document.head.appendChild(css);
 
-  // Home: Profit / Loss pie chart
-  var card=document.createElement("div");card.className="card r";card.style.cssText="margin-top:8px;margin-bottom:0;padding:8px 12px";
-  $("tb2").parentNode.after(card);
-  function pie(){
-    var p=0,l=0;T.forEach(function(t){if(t.p>0)p+=t.p;else l-=t.p});
-    var w=p+l?Math.round(p/(p+l)*100):0;
-    card.innerHTML="<small style='color:var(--mu)'>Profit / Loss</small>"+(p+l?
-      "<div style='display:flex;align-items:center;justify-content:space-around;padding:0 0 10px;perspective:600px'><div id='pie3d' style='background:linear-gradient(160deg,rgba(255,255,255,.1),transparent 60%),conic-gradient(#40c474 0 "+w+"%,#e46c6c 0)'></div><div><b class='pos'>Profit "+w+"%</b><br>"+fmt(p)+"<br><b class='neg'>Loss "+(100-w)+"%</b><br>"+fmt(l)+"</div></div>":"<div class='empty'>No closed trades yet</div>");
-    card.hidden=VIEW!=="report";
+  // Withdraw + Settlement
+  var pg=document.createElement("div");pg.hidden=true;pg.style.cssText="position:fixed;inset:0;z-index:115;background:var(--bg,#111419);overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 40px";document.body.appendChild(pg);
+  function log(){try{return JSON.parse(LS.get("pnl_caplog")||"[]")}catch(e){return []}}
+  function addCap(v,date,note,k){
+    var a=log();if(!a.length&&CAP)a.push({at:Date.now()-1,v:CAP});
+    a.push({at:new Date(date+"T12:00").getTime(),v:v,k:k,n:note});
+    LS.set("pnl_caplog",JSON.stringify(a));CAP=a.reduce(function(s,e){return s+e.v},0);LS.set("pnl_cap",CAP);render();
   }
-  var base=render;render=function(){base();pie()};pie();
+  function capPage(k){
+    var S=k==="s",now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    var hist=log().filter(function(e){return e.k===k}).reverse().map(function(e){return "<div class='card' style='display:flex;justify-content:space-between'><span>"+new Date(e.at).toLocaleDateString("en-GB")+"</span><b class='"+(e.v<0?"neg":"pos")+"'>"+fmt(e.v)+"</b></div>"}).join("");
+    pg.innerHTML="<button id='pgx' style='background:none;color:inherit;font-size:22px'>← "+(S?"Settlement":"Withdraw")+"</button><label style='display:block;margin-top:16px'>"+(S?"Settlement":"Withdraw")+" amount<input id='pga' inputmode='text' placeholder='₹ 0.00' style='width:100%'></label><label style='display:block;margin-top:10px'>Date<input id='pgd' type='date' value='"+today+"' style='width:100%'></label><label style='display:block;margin-top:10px'>Note<input id='pgn' placeholder='optional' style='width:100%'></label><button id='pgs' class='big' style='width:100%;margin-top:18px;border-radius:999px'>"+(S?"Save settlement":"Withdraw")+"</button><div style='margin-top:18px'>"+hist+"</div>";
+    pg.hidden=false;
+    $("pgx").onclick=function(){pg.hidden=true};
+    $("pgs").onclick=function(){
+      var v=Number($("pga").value.replace(/[,₹ ]/g,""));
+      if(!v||!isFinite(v)||!$("pgd").value){toast("Enter a valid amount and date");return}
+      addCap(S?v:-Math.abs(v),$("pgd").value,$("pgn").value.replace(/[<>]/g,""),k);capPage(k);toast("Saved");
+    };
+  }
+  var wb=document.createElement("button");wb.type="button";wb.textContent="Withdraw";wb.style.cssText="width:100%;margin-top:10px;padding:13px;border-radius:12px;background:#4a1d24;color:#fca5a5";
+  $("cps").after(wb);wb.onclick=function(){capPage("w")};
+  function settleBtn(){var c=$("capbox");if(!c||$("stl"))return;c.style.position="relative";var b=document.createElement("span");b.id="stl";b.textContent="Settle ›";b.style.cssText="position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:99px;background:#27303e;color:#93c5fd;font-size:12px";b.onclick=function(e){e.stopPropagation();capPage("s")};c.appendChild(b)}
+  var base=render;render=function(){base();settleBtn()};settleBtn();
 
   // Clear trades sheet
   var cs=document.createElement("div");cs.id="cs";cs.hidden=true;document.body.appendChild(cs);
@@ -34,7 +47,7 @@
   };
 
   // F&O ane Stock entry edit
-  function addBtn(){document.querySelectorAll("[data-eid]:not([data-ok])").forEach(function(r){r.dataset.ok=1;var b=document.createElement("button");b.type="button";b.textContent="✏️ Edit";b.style.cssText="display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--bd);background:none;color:inherit";b.onclick=function(e){e.stopPropagation();edit(+r.dataset.eid)};(r.style.display==="block"?r:r.firstElementChild||r).appendChild(b)})}
+  function addBtn(){document.querySelectorAll("[data-eid]:not([data-ok])").forEach(function(r){r.dataset.ok=1;var b=document.createElement("button");b.type="button";b.textContent="✏️ Edit";b.style.cssText="position:absolute;top:8px;right:8px;padding:6px 14px;border-radius:99px;background:#27303e;color:#93c5fd";r.style.position="relative";r.style.paddingTop="48px";b.onclick=function(e){e.stopPropagation();edit(+r.dataset.eid)};r.appendChild(b)})}
   new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});addBtn();
   var ed=document.createElement("div");ed.id="es";ed.hidden=true;ed.style.cssText="position:fixed;inset:0;z-index:121;background:var(--bg,#111419);overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 30px";document.body.appendChild(ed);
   function edit(id){
@@ -58,6 +71,7 @@
 
   // APK back button
   window.pnlBack=function(){
+    if(!pg.hidden){pg.hidden=true;return "moved"}
     if(!ed.hidden){ed.hidden=true;return "moved"}
     if(!cs.hidden){cs.hidden=true;return "moved"}
     if(VIEW!=="report"){go("report");return "moved"}
